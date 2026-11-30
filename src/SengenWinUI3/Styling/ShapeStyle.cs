@@ -31,5 +31,6 @@ internal static class ShapeStyle
             if (見た目.StrokeLineJoin is { } 角) 本物.StrokeLineJoin = 角.ToWinUI();
         });
 
+    // 注意: All は Fill・Outline・StrokeForm より後に宣言する。前に書くと null が渡り、StyleTarget の作成で例外になる(Outline と StrokeForm は Rectangle も使うので、All の中へ入れていない)。
     internal static readonly StyleTarget<WinUI.Shapes.Shape> All = new(FrameworkElementStyle.Layout, Fill, Outline, StrokeForm);
 }

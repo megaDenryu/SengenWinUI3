@@ -5,9 +5,6 @@ namespace SengenWinUI3;
 /// <summary>文字を表示する部品。作る関数は <see cref="UI.TextBlock(string, Style?)"/>。</summary>
 public sealed class TextBlock : Node
 {
-    private static readonly StyleTarget<WinUI.Controls.TextBlock> 当て方 =
-        new(FrameworkElementStyle.Layout, TextBlockStyle.Padding, TextBlockStyle.Font, TextBlockStyle.Text, TextBlockStyle.Alignment);
-
     private readonly WinUI.Controls.TextBlock 本物 = new();
     private readonly DisplayedValue<WinUI.Controls.TextBlock, string> 文字;
 
@@ -23,5 +20,5 @@ public sealed class TextBlock : Node
         return this;
     }
 
-    internal override void ApplyStyle(Style style) => 当て方.Apply(style, 本物, this);
+    internal override void ApplyStyle(Style style) => TextBlockStyle.All.Apply(style, 本物, this);
 }

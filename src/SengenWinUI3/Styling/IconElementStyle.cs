@@ -4,10 +4,6 @@ namespace SengenWinUI3;
 
 internal static class IconElementStyle
 {
-    internal static readonly IStyleGroup<WinUI.Controls.IconElement> Foreground = new StyleGroup<WinUI.Controls.IconElement>(
-        StyleItems.Foreground,
-        static (見た目, 本物) =>
-        {
-            if (見た目.CachedForeground() is { } 色) 本物.Foreground = 色;
-        });
+    internal static readonly IStyleGroup<WinUI.Controls.IconElement> Foreground =
+        StyleGroups.Foreground<WinUI.Controls.IconElement>(static (本物, 値) => 本物.Foreground = 値);
 }

@@ -6,17 +6,20 @@ namespace SengenWinUI3;
 // 塗り(Fill)は本物へ直接書かない。持つ項目の印だけを持ち、Rectangle が RectangleFill へ渡して当てる(色の動きと塗りの土台を、Rectangle の1か所で決めるため)。
 internal static class RectangleStyle
 {
-    internal static readonly IStyleGroup<WinUI.Shapes.Rectangle> Corners = new StyleGroup<WinUI.Shapes.Rectangle>(
-        StyleItems.CornerRadius,
-        static (見た目, 本物) =>
-        {
-            if (見た目.CornerRadius is { } 丸み)
+    internal static readonly StyleTarget<WinUI.Shapes.Rectangle> All = new(
+        StyleItems.Fill, // Fill は Rectangle が RectangleFill へ渡して当てる
+        FrameworkElementStyle.Layout,
+        ShapeStyle.Outline,
+        ShapeStyle.StrokeForm,
+        new StyleGroup<WinUI.Shapes.Rectangle>(
+            StyleItems.CornerRadius,
+            static (見た目, 本物) =>
             {
-                Px 半径 = 丸み.ToUniformRadius();
-                本物.RadiusX = 半径.Value;
-                本物.RadiusY = 半径.Value;
-            }
-        });
-
-    internal static readonly StyleTarget<WinUI.Shapes.Rectangle> All = new(StyleItems.Fill, FrameworkElementStyle.Layout, ShapeStyle.Outline, ShapeStyle.StrokeForm, Corners); // Fill は Rectangle が RectangleFill へ渡して当てる
+                if (見た目.CornerRadius is { } 丸み)
+                {
+                    Px 半径 = 丸み.ToUniformRadius();
+                    本物.RadiusX = 半径.Value;
+                    本物.RadiusY = 半径.Value;
+                }
+            }));
 }

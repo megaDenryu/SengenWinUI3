@@ -3,7 +3,7 @@ using WinUI = Microsoft.UI.Xaml;
 namespace SengenWinUI3;
 
 /// <summary>子を指定した位置へ配置する部品。位置は子の CanvasLeft・CanvasTop で指定する。</summary>
-public sealed class Canvas : Node, IHasChildren
+public sealed class Canvas : Node, IHasChildren, IBackgroundTransitionNode
 {
     private static readonly StyleTarget<WinUI.Controls.Canvas> 当て方 =
         new(FrameworkElementStyle.Layout, PanelStyle.Background);
@@ -13,6 +13,8 @@ public sealed class Canvas : Node, IHasChildren
     internal Canvas() { }
 
     internal override WinUI.FrameworkElement Element => 本物;
+
+    WinUI.BrushTransition? IBackgroundTransitionNode.BackgroundTransition { set => 本物.BackgroundTransition = value; }
 
     int IHasChildren.ChildCount => 本物.Children.Count;
 

@@ -3,7 +3,7 @@ using WinUI = Microsoft.UI.Xaml;
 namespace SengenWinUI3;
 
 /// <summary>子を行と列に配置する部品。子の位置は GridRow・GridColumn などのチェーンで設定する。</summary>
-public sealed class Grid : Node, IHasChildren
+public sealed class Grid : Node, IHasChildren, IBackgroundTransitionNode
 {
     private readonly WinUI.Controls.Grid 本物 = new();
 
@@ -44,6 +44,8 @@ public sealed class Grid : Node, IHasChildren
         }
         return this;
     }
+
+    WinUI.BrushTransition? IBackgroundTransitionNode.BackgroundTransition { set => 本物.BackgroundTransition = value; }
 
     int IHasChildren.ChildCount => 本物.Children.Count;
 

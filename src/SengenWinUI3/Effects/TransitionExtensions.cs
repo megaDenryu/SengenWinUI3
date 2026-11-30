@@ -13,6 +13,14 @@ public static class TransitionExtensions
         return node;
     }
 
+    /// <summary>背景の色の変更にかかる時間を設定する。再設定でき、背景そのものは Style で変える。色が動くのは単色から単色へ替わるときだけで、グラデーションとアクリルへ替わるときと、それらから替わるときはすぐ替わる。使い回す行(<see cref="VirtualList{TItem, TRow}"/> の行)に付けると、行へ入れる項目を入れ替えるたびに色が動く。</summary>
+    public static T BackgroundTransition<T>(this T node, TimeSpan duration) where T : Node, IBackgroundTransitionNode
+    {
+        node.ThrowIfDestroyed();
+        node.BackgroundTransition = new WinUI.BrushTransition { Duration = duration };
+        return node;
+    }
+
     /// <summary>横縦と奥行きの位置変更にかかる時間を設定する。再設定できる。</summary>
     public static T TranslationTransition<T>(this T node, TimeSpan duration) where T : Node
     {

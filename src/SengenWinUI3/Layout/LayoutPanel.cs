@@ -4,7 +4,7 @@ namespace SengenWinUI3;
 
 // 安定版の WinUI 3 に LayoutPanel が無いため、本物は Panel の派生で代わりをする。
 /// <summary>子の測り方と置き方を <see cref="NonVirtualizingLayout"/> に任せるパネル。子は Children などで入れる。作る関数は <see cref="UI.LayoutPanel(NonVirtualizingLayout, Style?)"/>。</summary>
-public sealed class LayoutPanel : Node, IHasChildren
+public sealed class LayoutPanel : Node, IHasChildren, IBackgroundTransitionNode
 {
     private static readonly StyleTarget<WinUI.Controls.Panel> 当て方 =
         new(FrameworkElementStyle.Layout, PanelStyle.Background);
@@ -14,6 +14,8 @@ public sealed class LayoutPanel : Node, IHasChildren
     internal LayoutPanel(NonVirtualizingLayout layout) => 本物 = new 配置を任せるPanel(layout);
 
     internal override WinUI.FrameworkElement Element => 本物;
+
+    WinUI.BrushTransition? IBackgroundTransitionNode.BackgroundTransition { set => 本物.BackgroundTransition = value; }
 
     int IHasChildren.ChildCount => 本物.Children.Count;
 

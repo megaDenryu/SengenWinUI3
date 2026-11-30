@@ -9,15 +9,13 @@ public sealed class TextBlock : Node
         new(FrameworkElementStyle.Layout, TextBlockStyle.Padding, TextBlockStyle.Font, TextBlockStyle.Text, TextBlockStyle.Alignment);
 
     private readonly WinUI.Controls.TextBlock 本物 = new();
-    private readonly ElementValue<WinUI.Controls.TextBlock, string> 文字;
+    private readonly DisplayedValue<WinUI.Controls.TextBlock, string> 文字;
 
-    internal TextBlock(string text) : this() => 文字.Set(text);
-
-    private TextBlock() => 文字 = new(本物, static (本物, 見せる文字) => 本物.Text == 見せる文字, static (本物, 見せる文字) => 本物.Text = 見せる文字);
+    internal TextBlock(string text) => 文字 = new(本物, text, static (本物, 見せる文字) => 本物.Text = 見せる文字);
 
     internal override WinUI.FrameworkElement Element => 本物;
 
-    /// <summary>表示する文字を替える。本物の今の文字と等しい場合は設定しない。</summary>
+    /// <summary>表示する文字を替える。最後に設定した文字と等しい場合は本物へ設定しない。</summary>
     public TextBlock SetText(string text)
     {
         ThrowIfDestroyed();

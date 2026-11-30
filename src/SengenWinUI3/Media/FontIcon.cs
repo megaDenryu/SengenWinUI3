@@ -6,13 +6,11 @@ namespace SengenWinUI3;
 public sealed class FontIcon : Node
 {
     private readonly WinUI.Controls.FontIcon 本物 = new();
-    private readonly ElementValue<WinUI.Controls.FontIcon, string> 字形;
+    private readonly DisplayedValue<WinUI.Controls.FontIcon, string> 字形;
 
     internal FontIcon(string glyph)
     {
-        字形 = new(本物, static (本物, 値) => string.Equals(本物.Glyph, 値, StringComparison.Ordinal),
-            static (本物, 値) => 本物.Glyph = 値);
-        字形.Set(glyph);
+        字形 = new(本物, glyph, static (本物, 値) => 本物.Glyph = 値);
     }
 
     internal override WinUI.FrameworkElement Element => 本物;

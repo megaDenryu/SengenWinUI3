@@ -6,27 +6,21 @@ namespace SengenWinUI3;
 public sealed class Line : Node
 {
     private readonly WinUI.Shapes.Line 本物 = new();
-    private readonly ElementValue<WinUI.Shapes.Line, Point> 始点;
-    private readonly ElementValue<WinUI.Shapes.Line, Point> 終点;
+    private readonly DisplayedValue<WinUI.Shapes.Line, Point> 始点;
+    private readonly DisplayedValue<WinUI.Shapes.Line, Point> 終点;
 
     internal Line(Point start, Point end)
     {
-        始点 = new(本物,
-            static (本物, 値) => 本物.X1 == 値.X.Value && 本物.Y1 == 値.Y.Value,
-            static (本物, 値) =>
-            {
-                if (本物.X1 != 値.X.Value) 本物.X1 = 値.X.Value;
-                if (本物.Y1 != 値.Y.Value) 本物.Y1 = 値.Y.Value;
-            });
-        終点 = new(本物,
-            static (本物, 値) => 本物.X2 == 値.X.Value && 本物.Y2 == 値.Y.Value,
-            static (本物, 値) =>
-            {
-                if (本物.X2 != 値.X.Value) 本物.X2 = 値.X.Value;
-                if (本物.Y2 != 値.Y.Value) 本物.Y2 = 値.Y.Value;
-            });
-        始点.Set(start);
-        終点.Set(end);
+        始点 = new(本物, start, static (本物, 値) =>
+        {
+            本物.X1 = 値.X.Value;
+            本物.Y1 = 値.Y.Value;
+        });
+        終点 = new(本物, end, static (本物, 値) =>
+        {
+            本物.X2 = 値.X.Value;
+            本物.Y2 = 値.Y.Value;
+        });
     }
 
     internal override WinUI.FrameworkElement Element => 本物;

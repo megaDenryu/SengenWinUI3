@@ -6,19 +6,16 @@ namespace SengenWinUI3;
 public sealed class ProgressBar : Node, IControlNode
 {
     private readonly WinUI.Controls.ProgressBar 本物 = new() { Minimum = 0, Maximum = 1 };
-    private readonly ElementValue<WinUI.Controls.ProgressBar, ProgressState> 進み;
+    private readonly DisplayedValue<WinUI.Controls.ProgressBar, ProgressState> 進み;
 
     internal ProgressBar(ProgressState progress)
     {
-        進み = new(本物,
-            static (本物, 値) => ProgressDisplay.IsShown(値, 本物.IsIndeterminate, 本物.Value),
-            static (本物, 値) =>
-            {
-                (bool 不確定か, double 割合) = ProgressDisplay.Target(値, 本物.Value);
-                if (本物.Value != 割合) 本物.Value = 割合;
-                if (本物.IsIndeterminate != 不確定か) 本物.IsIndeterminate = 不確定か;
-            });
-        進み.Set(progress);
+        進み = new(本物, progress, static (本物, 値) =>
+        {
+            (bool 不確定か, double 割合) = ProgressDisplay.Target(値, 本物.Value);
+            本物.Value = 割合;
+            本物.IsIndeterminate = 不確定か;
+        });
     }
 
     internal override WinUI.FrameworkElement Element => 本物;

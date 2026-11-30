@@ -7,13 +7,11 @@ public sealed class ContentDialog : FloatingNode
 {
     private readonly WinUI.Controls.ContentDialog 本物 = new();
     private readonly FloatingContent 中身置き場;
-    private readonly ElementValue<WinUI.Controls.ContentDialog, string> 見出し;
+    private readonly DisplayedValue<WinUI.Controls.ContentDialog, string> 見出し;
 
     internal ContentDialog(string title, Node content, ContentDialogButtons buttons)
     {
-        見出し = new(本物, static (本物, 文字) => 本物.Title is string 現在の文字 && 現在の文字 == 文字,
-            static (本物, 文字) => 本物.Title = 文字);
-        見出し.Set(title);
+        見出し = new(本物, title, static (本物, 文字) => 本物.Title = 文字);
         本物.PrimaryButtonText = buttons.Primary.ToWinUI();
         本物.SecondaryButtonText = buttons.Secondary.ToWinUI();
         本物.CloseButtonText = buttons.Close.ToWinUI();

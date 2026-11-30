@@ -6,22 +6,18 @@ namespace SengenWinUI3;
 public sealed class ProgressRing : Node, IControlNode
 {
     private readonly WinUI.Controls.ProgressRing 本物 = new() { Minimum = 0, Maximum = 1 };
-    private readonly ElementValue<WinUI.Controls.ProgressRing, ProgressState> 進み;
-    private readonly ElementValue<WinUI.Controls.ProgressRing, bool> 動作中か;
+    private readonly DisplayedValue<WinUI.Controls.ProgressRing, ProgressState> 進み;
+    private readonly DisplayedValue<WinUI.Controls.ProgressRing, bool> 動作中か;
 
     internal ProgressRing(bool isActive, ProgressState progress)
     {
-        進み = new(本物,
-            static (本物, 値) => ProgressDisplay.IsShown(値, 本物.IsIndeterminate, 本物.Value),
-            static (本物, 値) =>
-            {
-                (bool 不確定か, double 割合) = ProgressDisplay.Target(値, 本物.Value);
-                if (本物.Value != 割合) 本物.Value = 割合;
-                if (本物.IsIndeterminate != 不確定か) 本物.IsIndeterminate = 不確定か;
-            });
-        動作中か = new(本物, static (本物, 値) => 本物.IsActive == 値, static (本物, 値) => 本物.IsActive = 値);
-        動作中か.Set(isActive);
-        進み.Set(progress);
+        進み = new(本物, progress, static (本物, 値) =>
+        {
+            (bool 不確定か, double 割合) = ProgressDisplay.Target(値, 本物.Value);
+            本物.Value = 割合;
+            本物.IsIndeterminate = 不確定か;
+        });
+        動作中か = new(本物, isActive, static (本物, 値) => 本物.IsActive = 値);
     }
 
     internal override WinUI.FrameworkElement Element => 本物;

@@ -11,12 +11,11 @@ public sealed class HyperlinkButton : Node, IClickable, IControlNode
         static (本物, ハンドラ) => 本物.Click -= ハンドラ);
 
     private readonly WinUI.Controls.HyperlinkButton 本物 = new();
-    private readonly ElementValue<WinUI.Controls.HyperlinkButton, string> 文字;
+    private readonly DisplayedValue<WinUI.Controls.HyperlinkButton, string> 文字;
 
     internal HyperlinkButton(string content)
     {
-        文字 = new(本物, static (本物, 値) => Equals(本物.Content, 値), static (本物, 値) => 本物.Content = 値);
-        文字.Set(content);
+        文字 = new(本物, content, static (本物, 値) => 本物.Content = 値);
         this.WireEvent("HyperlinkButton.AttachedFlyout", 本物, 押された出来事, 付けた画面を開く);
     }
 

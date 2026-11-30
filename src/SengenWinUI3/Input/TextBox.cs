@@ -22,7 +22,7 @@ public sealed class TextBox : Node, IControlNode
 
     private readonly WinUI.Controls.TextBox 本物 = new();
     private readonly InputValue<string> 文字;
-    private bool 変換中;
+    private bool 変換の途中か;
 
     internal TextBox(string text, string placeholderText, bool acceptsReturn, TextWrapping textWrapping)
     {
@@ -32,8 +32,8 @@ public sealed class TextBox : Node, IControlNode
         文字 = InputValue.Create(本物, text,
             static (本物, 値) => string.Equals(本物.Text, 値, StringComparison.Ordinal),
             static (本物, 値) => 本物.Text = 値);
-        this.WireEventOfOwnElement(本物, 変換の始まりの出来事, () => 変換中 = true);
-        this.WireEventOfOwnElement(本物, 変換の終わりの出来事, () => 変換中 = false);
+        this.WireEventOfOwnElement(本物, 変換の始まりの出来事, () => 変換の途中か = true);
+        this.WireEventOfOwnElement(本物, 変換の終わりの出来事, () => 変換の途中か = false);
     }
 
     internal override WinUI.FrameworkElement Element => 本物;
@@ -83,7 +83,7 @@ public sealed class TextBox : Node, IControlNode
         get
         {
             ThrowIfDestroyed();
-            return 変換中;
+            return 変換の途中か;
         }
     }
 

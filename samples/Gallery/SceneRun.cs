@@ -1,10 +1,11 @@
 using Microsoft.UI.Dispatching;
+using SengenWinUI3;
 using WinUI = Microsoft.UI.Xaml;
 
 namespace Gallery;
 
-// 場面を動かして確かめる道具。結果を書く・破棄されたことを書く・自動のときに手順を順に呼んでウインドウを閉じる。
-internal sealed class SceneRun(WinUI.Window ウインドウ, Action<string> 結果を書く, bool 自動で進めるか)
+// 場面を動かして確かめる道具。画面を開く・結果を書く・破棄されたことを書く・自動のときに手順を順に呼んでウインドウを閉じる。
+internal sealed class SceneRun(WinUI.Window ウインドウ, ReportWriter 結果の書き先, bool 自動で進めるか)
 {
     private static readonly TimeSpan 手順の間 = TimeSpan.FromMilliseconds(500);
 
@@ -16,7 +17,20 @@ internal sealed class SceneRun(WinUI.Window ウインドウ, Action<string> 結�
     // 場面が根を置き換えるなど、ウインドウそのものに触るときに使う。
     internal WinUI.Window Window => ウインドウ;
 
-    internal void Report(string 文) => 結果を書く(文);
+    // 画面をウインドウの中身にする。場面を開く操作は、起動のときも場面の一覧からも、ここだけで行う。
+    internal void Open(StartScreen 画面)
+    {
+        Node 中身 = 画面 switch
+        {
+            SceneMenuScreen => new SceneMenu(this),
+            NamedSceneScreen 選んだ場面 => SceneCatalog.Create(選んだ場面.場面の型, this),
+        };
+        ウインドウ.SetContent(中身);
+    }
+
+    internal void Open(Type 場面の型) => Open(new NamedSceneScreen(場面の型));
+
+    internal void Report(string 文) => 結果の書き先.Write(文);
 
     internal IDisposable ReportOnDispose(string 文) => new 破棄されたら書く札(this, 文);
 

@@ -9,8 +9,8 @@ internal static class RectangleStyle
     internal static readonly StyleTarget<WinUI.Shapes.Rectangle> All = new(
         StyleItems.Fill, // Fill は Rectangle が RectangleFill へ渡して当てる
         FrameworkElementStyle.Layout,
-        ShapeStyle.Outline,
-        ShapeStyle.StrokeForm,
+        StyleGroups.Outline<WinUI.Shapes.Rectangle>(),
+        StyleGroups.StrokeForm<WinUI.Shapes.Rectangle>(),
         new StyleGroup<WinUI.Shapes.Rectangle>(
             StyleItems.CornerRadius,
             static (見た目, 本物) =>

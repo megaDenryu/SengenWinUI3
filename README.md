@@ -62,7 +62,7 @@ WinUI の型を公開の署名へ出すのは、移行の境目となる NodeHos
 | `Button` | `Button(text, style)` または `Button(content, style)`・`OnClick`・`SetContent`・`SetColors(ButtonColors)` |
 | `Image` | `Image(uri, style)` または `Image(uri, new ImageDecodeWidth(width), style)`・`SetSource`。画素から作る元として `Image(BgraPixels, style)`・`SetSource(BgraPixels)`(`BgraPixels` は幅・高さと、アルファを掛けた BGRA のバイト列)、元をまだ持たない `Image(style)` もある |
 | `ScrollViewer` | `ScrollViewer(content, style)`・`SetContent`・`ScrollToEnd`・`ScrollToTop`・`StickToEnd`・`SetColors(ScrollBarColors)` |
-| `VirtualList<TItem, TRow>` | `VirtualList<TItem, TRow>(createRow, style)`・`SetItems`・`ReplaceItem` など |
+| `VirtualList<TItem, TRow>` | `VirtualList<TItem, TRow>(createRow, style)`・`SetItems`・`AddItem`・`InsertItem`・`ReplaceItem`・`RemoveItemAt`。`Style.Spacing` で行の間隔を当てる |
 | `Grid` | `Grid(style)`・`Grid(rowDefinitions, columnDefinitions, style)`・`Children`・`AddChild`・`InsertChild`・`DestroyChildren`・`SetRowDefinitions`・`SetColumnDefinitions`(作るときと同じ数の `GridLength[]` で行の高さと列の幅を実行中に替える。数が違えば例外) |
 | `Border` | `Border(content, style)`・`SetContent` |
 | `Canvas` | `Canvas(style)`・`Children`・`AddChild`・`InsertChild`・`DestroyChildren` |
@@ -128,7 +128,8 @@ WinUI の型を公開の署名へ出すのは、移行の境目となる NodeHos
 | `FontIcon` | Foreground・FontSize・FontWeight・FontFamily |
 | `SymbolIcon` | Foreground。大きさは Width・Height で指定する |
 | `Rectangle`・`Ellipse`・`Line`・`Path` | Fill・Stroke・StrokeThickness・StrokeLineCap・StrokeLineJoin。`Rectangle` はさらに CornerRadius |
-| `Image`・`VirtualList`・`Viewbox` | 共通の項目のみ |
+| `VirtualList` | Spacing(縦に並べる行の間隔) |
+| `Image`・`Viewbox` | 共通の項目のみ |
 
 浮かぶ部品の `Popup`・`ContentDialog`・`MenuFlyout` は Style を受けない。`Popup` の中身の部品には Style を当てられる。
 

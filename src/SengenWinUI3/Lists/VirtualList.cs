@@ -8,10 +8,11 @@ namespace SengenWinUI3;
 /// スクロールは持たないので、<see cref="ScrollViewer"/> の中に置く(外側のスクロールの見えている範囲で行を作る)。
 /// 行は使い回されて別の項目を見せるので、行の出来事は作るときに1回だけ配線し、ハンドラへは行がいま見せている項目の ID を渡す。
 /// 行は <see cref="Component"/> の派生にし、Show で値を設定する。行の作者は Release で項目に結び付いた資源を解く。
+/// 行は縦に並べる。<see cref="Style.Spacing"/> を当てると行と行の間隔になる(後から当て直すと替わる)。<see cref="Style.Margin"/> は一覧の外側の余白になる。
 /// </summary>
 public sealed class VirtualList<TItem, TRow> : Node where TRow : Component, IRecyclableRow<TItem>
 {
-    private static readonly StyleTarget<WinUI.Controls.ItemsRepeater> 当て方 = new(FrameworkElementStyle.Layout);
+    private static readonly StyleTarget<WinUI.Controls.ItemsRepeater> 当て方 = new(FrameworkElementStyle.Layout, ItemsRepeaterStyle.行の間隔);
 
     private readonly WinUI.Controls.ItemsRepeater 本物 = new();
     private readonly RowPool<TItem, TRow> 行の貯め;
@@ -20,6 +21,7 @@ public sealed class VirtualList<TItem, TRow> : Node where TRow : Component, IRec
     internal VirtualList(Func<TRow> createRow)
     {
         行の貯め = new(createRow, AdoptChildPlacedElsewhere); // 行の本物は、ItemsRepeater が自分の子へ入れる
+        本物.Layout = new WinUI.Controls.StackLayout();
         本物.ItemTemplate = new RowElementFactory(項目を見せる行を用意する, 行を待ちへ入れる);
         本物.ItemsSource = 項目List;
     }

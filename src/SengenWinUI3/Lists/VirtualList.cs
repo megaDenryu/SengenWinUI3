@@ -14,15 +14,12 @@ public sealed class VirtualList<TItem, TRow> : Node where TRow : Component, IRec
     private static readonly StyleTarget<WinUI.Controls.ItemsRepeater> 当て方 = new(FrameworkElementStyle.Layout);
 
     private readonly WinUI.Controls.ItemsRepeater 本物 = new();
-    private readonly Func<TRow> 行を作る;
-    private readonly Dictionary<WinUI.UIElement, TRow> 作った行Map = [];
-    private readonly HashSet<TRow> 項目を見せている行Set = [];
-    private readonly Stack<TRow> 使い回しを待つ行List = new();
+    private readonly RowPool<TItem, TRow> 行の貯め;
     private ObservableCollection<渡す項目> 項目List = [];
 
     internal VirtualList(Func<TRow> createRow)
     {
-        行を作る = createRow;
+        行の貯め = new(createRow, AdoptChildPlacedElsewhere); // 行の本物は、ItemsRepeater が自分の子へ入れる
         本物.ItemTemplate = new RowElementFactory(項目を見せる行を用意する, 行を待ちへ入れる);
         本物.ItemsSource = 項目List;
     }
@@ -76,17 +73,8 @@ public sealed class VirtualList<TItem, TRow> : Node where TRow : Component, IRec
     internal override void ThrowIfChildCannotLeave(Node child) =>
         throw new InvalidOperationException($"{GetType().Name} の行は一覧が持つ。行だけを Detach か Destroy できない");
 
-    // 子孫(行)の破棄の前に、項目を見せている行を項目から離す。待っている行は離れてある。
-    internal override void OnDestroying()
-    {
-        CollectedExceptions 集めた例外 = new();
-        foreach (TRow 行 in 項目を見せている行Set)
-        {
-            集めた例外.Run(行.Release);
-        }
-        項目を見せている行Set.Clear();
-        集めた例外.ThrowIfAny();
-    }
+    // 子孫(行)の破棄の前に、項目を見せている行を項目から離す。
+    internal override void OnDestroying() => 行の貯め.ReleaseAll();
 
     private WinUI.FrameworkElement 項目を見せる行を用意する(object 項目のデータ)
     {
@@ -95,27 +83,15 @@ public sealed class VirtualList<TItem, TRow> : Node where TRow : Component, IRec
         {
             throw new InvalidOperationException($"{GetType().Name} の ItemsRepeater から、VirtualList に入っていない項目の行を求められた");
         }
-        TRow 行 = 使い回しを待つ行List.TryPop(out TRow? 待っていた行) ? 待っていた行 : 行を新しく作る();
-        行.Show(渡す項目の値.項目);
-        _ = 項目を見せている行Set.Add(行);
-        return 行.Element;
+        return 行の貯め.Show(渡す項目の値.項目);
     }
 
     private void 行を待ちへ入れる(WinUI.UIElement 行の本物)
     {
-        if (!IsDestroyed && 作った行Map.TryGetValue(行の本物, out TRow? 行) && 項目を見せている行Set.Remove(行))
+        if (!IsDestroyed)
         {
-            行.Release();
-            使い回しを待つ行List.Push(行);
+            行の貯め.Return(行の本物);
         }
-    }
-
-    private TRow 行を新しく作る()
-    {
-        TRow 行 = 行を作る();
-        AdoptChildPlacedElsewhere(行); // 行の本物は、ItemsRepeater が自分の子へ入れる
-        作った行Map.Add(行.Element, 行);
-        return 行;
     }
 
     // 項目を WinRT の境目へ渡す箱。項目が構造体でも、境目を値のまま越えずに済ませる(設計の文書の判断9)。

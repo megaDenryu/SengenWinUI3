@@ -18,7 +18,7 @@ internal static class LightweightResources
     internal static void Write(WinUI.FrameworkElement 本物, string 資源名, Brush? 塗り) => Write(本物, [資源名], 塗り);
 
     // 同じ色を、テンプレートが別々に引く複数の資源名へ書く。ブラシは1つ作って共有する。
-    internal static void Write(WinUI.FrameworkElement 本物, IReadOnlyList<string> 資源名List, Brush? 塗り)
+    internal static void Write(WinUI.FrameworkElement 本物, string[] 資源名List, Brush? 塗り)
     {
         if (塗り is not { } 指定の塗り)
         {

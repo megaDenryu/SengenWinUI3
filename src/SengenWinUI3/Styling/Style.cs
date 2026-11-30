@@ -9,7 +9,7 @@ namespace SengenWinUI3;
 public sealed class Style
 {
     // 注意: 項目を足すときは、宣言の init で印を付け(他の項目と同じ形)、With にも足す。With に足さないと、派生でその項目が消える。印を付けないと、その項目を持たない部品へ当てても例外にならない
-    private readonly StyleResources 資源 = new();
+    private readonly StyleResources ブラシとフォント = new();
     private StyleItems 指定した項目;
 
     /// <summary>幅。</summary>
@@ -126,17 +126,17 @@ public sealed class Style
         StrokeLineJoin = overlay.StrokeLineJoin ?? StrokeLineJoin,
     };
 
-    internal WinUI.Media.Brush? CachedBackground() => 資源.Background(Background);
+    internal WinUI.Media.Brush? CachedBackground() => ブラシとフォント.Background(Background);
 
-    internal WinUI.Media.Brush? CachedForeground() => 資源.Foreground(Foreground);
+    internal WinUI.Media.Brush? CachedForeground() => ブラシとフォント.Foreground(Foreground);
 
-    internal WinUI.Media.Brush? CachedBorderBrush() => 資源.BorderBrush(BorderBrush);
+    internal WinUI.Media.Brush? CachedBorderBrush() => ブラシとフォント.BorderBrush(BorderBrush);
 
-    internal WinUI.Media.Brush? CachedFill() => 資源.Fill(Fill);
+    internal WinUI.Media.Brush? CachedFill() => ブラシとフォント.Fill(Fill);
 
-    internal WinUI.Media.Brush? CachedStroke() => 資源.Stroke(Stroke);
+    internal WinUI.Media.Brush? CachedStroke() => ブラシとフォント.Stroke(Stroke);
 
-    internal WinUI.Media.FontFamily? CachedFontFamily() => 資源.FontFamily(FontFamily);
+    internal WinUI.Media.FontFamily? CachedFontFamily() => ブラシとフォント.FontFamily(FontFamily);
 
     internal void ThrowIfUnsupported(StyleItems 持つ項目, Node 部品)
     {

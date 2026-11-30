@@ -13,13 +13,14 @@ internal static class TextBlockStyle
         });
 
     internal static readonly IStyleGroup<WinUI.Controls.TextBlock> Font = new StyleGroup<WinUI.Controls.TextBlock>(
-        StyleItems.Foreground | StyleItems.FontSize | StyleItems.FontWeight | StyleItems.FontFamily,
+        StyleItems.Foreground | StyleItems.FontSize | StyleItems.FontWeight | StyleItems.FontFamily | StyleItems.CharacterSpacing,
         static (見た目, 本物) =>
         {
             if (見た目.CachedForeground() is { } 文字の色) 本物.Foreground = 文字の色;
             if (見た目.FontSize is { } 文字の大きさ) 本物.FontSize = 文字の大きさ.Value;
             if (見た目.FontWeight is { } 文字の太さ) 本物.FontWeight = 文字の太さ.ToWinUI();
             if (見た目.CachedFontFamily() is { } フォント) 本物.FontFamily = フォント;
+            if (見た目.CharacterSpacing is { } 文字間隔) 本物.CharacterSpacing = 文字間隔.ToCharacterSpacing();
         });
 
     internal static readonly IStyleGroup<WinUI.Controls.TextBlock> Text = new StyleGroup<WinUI.Controls.TextBlock>(

@@ -64,6 +64,8 @@ public sealed class Style
     public TextTrimming? TextTrimming { get; init; }
     /// <summary>文字の1行の高さ(TextBlock)。</summary>
     public Px? LineHeight { get; init; }
+    /// <summary>文字と文字の間隔。文字の大きさに対する倍率で、負の値は詰める(TextBlock と Control の部品)。</summary>
+    public Em? CharacterSpacing { get; init; }
     /// <summary>不透明度。</summary>
     public Ratio? Opacity { get; init; }
     /// <summary>Grid の行の間隔。</summary>
@@ -114,6 +116,7 @@ public sealed class Style
         TextAlignment = overlay.TextAlignment ?? TextAlignment,
         TextTrimming = overlay.TextTrimming ?? TextTrimming,
         LineHeight = overlay.LineHeight ?? LineHeight,
+        CharacterSpacing = overlay.CharacterSpacing ?? CharacterSpacing,
         Opacity = overlay.Opacity ?? Opacity,
         RowSpacing = overlay.RowSpacing ?? RowSpacing,
         ColumnSpacing = overlay.ColumnSpacing ?? ColumnSpacing,
@@ -175,6 +178,7 @@ public sealed class Style
         | (TextAlignment is null ? StyleItems.None : StyleItems.TextAlignment)
         | (TextTrimming is null ? StyleItems.None : StyleItems.TextTrimming)
         | (LineHeight is null ? StyleItems.None : StyleItems.LineHeight)
+        | (CharacterSpacing is null ? StyleItems.None : StyleItems.CharacterSpacing)
         | (RowSpacing is null ? StyleItems.None : StyleItems.RowSpacing)
         | (ColumnSpacing is null ? StyleItems.None : StyleItems.ColumnSpacing)
         | (HorizontalContentAlignment is null ? StyleItems.None : StyleItems.HorizontalContentAlignment)

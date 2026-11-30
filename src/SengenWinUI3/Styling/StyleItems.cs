@@ -40,4 +40,5 @@ internal enum StyleItems : long
     TextAlignment = 1L << 32,
     TextTrimming = 1L << 33,
     LineHeight = 1L << 34,
+    CharacterSpacing = 1L << 35,
 }

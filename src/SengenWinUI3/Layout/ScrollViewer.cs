@@ -42,12 +42,29 @@ public sealed class ScrollViewer : Node, IControlNode, IContentOwner
         return this;
     }
 
+    /// <summary>スクロールバーの、畳んでいる間・広げている間・押せない間の色を設定する。木へ入れる前に呼ぶ。読み込まれた後に呼ぶと例外を投げる。</summary>
+    public ScrollViewer SetColors(ScrollBarColors colors)
+    {
+        ThrowIfDestroyed();
+        LightweightResources.ThrowIfLoaded(本物, this);
+        colors.WriteTo(本物);
+        return this;
+    }
+
     /// <summary>末尾(一番下)までスクロールする。</summary>
     public void ScrollToEnd()
     {
         ThrowIfDestroyed();
         本物.UpdateLayout(); // 注意: 直前に足した中身の高さを、スクロールできる量に入れてから動かす
         _ = 本物.ChangeView(null, 本物.ScrollableHeight, null, true);
+    }
+
+    /// <summary>先頭(一番上)までスクロールする。隠していた中身を表示した直後に呼んでよい。</summary>
+    public void ScrollToTop()
+    {
+        ThrowIfDestroyed();
+        本物.UpdateLayout(); // 注意: 直前に表示した中身の配置を済ませてから動かす
+        _ = 本物.ChangeView(null, 0, null, true);
     }
 
     /// <summary>末尾にいる間に中身が伸びたら、末尾へ付いていく。利用者が上へスクロールしている間は付いていかない。2回目は例外を投げる。</summary>

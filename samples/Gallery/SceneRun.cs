@@ -14,9 +14,6 @@ internal sealed class SceneRun(WinUI.Window ウインドウ, ReportWriter 結果
     private Action[] 手順List = [];
     private int 次の手順の位置;
 
-    // 場面が根を置き換えるなど、ウインドウそのものに触るときに使う。
-    internal WinUI.Window Window => ウインドウ;
-
     // 画面をウインドウの中身にする。場面を開く操作は、起動のときも場面の一覧からも、ここだけで行う。
     internal void Open(StartScreen 画面)
     {

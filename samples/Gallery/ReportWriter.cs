@@ -8,9 +8,9 @@ internal sealed class ReportWriter
 {
     private static readonly UTF8Encoding バイト順マークの無いUTF8 = new(encoderShouldEmitUTF8Identifier: false);
 
-    private readonly Action<string> 書く;
+    private readonly Action<string> 文を書く;
 
-    private ReportWriter(Action<string> 書く) => this.書く = 書く;
+    private ReportWriter(Action<string> 文を書く) => this.文を書く = 文を書く;
 
     internal static ReportWriter DebugOutput { get; } = new(static 文 => Debug.WriteLine(文));
 
@@ -22,5 +22,5 @@ internal sealed class ReportWriter
         return new ReportWriter(文 => File.AppendAllText(書く先, 文 + "\n", バイト順マークの無いUTF8));
     }
 
-    internal void Write(string 文) => 書く(文);
+    internal void Write(string 文) => 文を書く(文);
 }

@@ -23,12 +23,12 @@ internal sealed class RowPool<TItem, TRow>(Func<TRow> 行を作る, Action<TRow>
         }
         catch (Exception 例外)
         {
-            Exception? 解く失敗 = 解いて待ちへ入れる(行);
-            if (解く失敗 is null)
+            Exception? 離す失敗 = 行を項目から離して待ちへ入れる(行);
+            if (離す失敗 is null)
             {
                 throw;
             }
-            throw new AggregateException(例外, 解く失敗);
+            throw new AggregateException(例外, 離す失敗);
         }
         _ = 項目を見せている行Set.Add(行);
         return 行.Element;
@@ -39,10 +39,10 @@ internal sealed class RowPool<TItem, TRow>(Func<TRow> 行を作る, Action<TRow>
     {
         if (作った行Map.TryGetValue(行の本物, out TRow? 行) && 項目を見せている行Set.Remove(行))
         {
-            Exception? 解く失敗 = 解いて待ちへ入れる(行);
-            if (解く失敗 is not null)
+            Exception? 離す失敗 = 行を項目から離して待ちへ入れる(行);
+            if (離す失敗 is not null)
             {
-                throw 解く失敗;
+                throw 離す失敗;
             }
         }
     }
@@ -60,7 +60,7 @@ internal sealed class RowPool<TItem, TRow>(Func<TRow> 行を作る, Action<TRow>
     }
 
     // Release が例外を投げても、行は待ちへ入れる。投げた例外を返す。
-    private Exception? 解いて待ちへ入れる(TRow 行)
+    private Exception? 行を項目から離して待ちへ入れる(TRow 行)
     {
         try
         {
@@ -95,7 +95,7 @@ internal sealed class RowPool<TItem, TRow>(Func<TRow> 行を作る, Action<TRow>
             {
                 _ = 作った行Map.Remove(本物);
             }
-            Exception? 破棄の失敗 = 破棄する(行);
+            Exception? 破棄の失敗 = 行を破棄する(行);
             if (破棄の失敗 is null)
             {
                 throw;
@@ -105,7 +105,7 @@ internal sealed class RowPool<TItem, TRow>(Func<TRow> 行を作る, Action<TRow>
     }
 
     // 破棄が例外を投げたら、その例外を返す。
-    private static Exception? 破棄する(TRow 行)
+    private static Exception? 行を破棄する(TRow 行)
     {
         try
         {

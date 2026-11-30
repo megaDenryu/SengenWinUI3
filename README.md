@@ -83,7 +83,7 @@ WinUI の型を公開の署名へ出すのは、移行の境目となる NodeHos
 | `SymbolIcon` | `SymbolIcon(symbol, style)`・`SetSymbol` |
 | `ProgressBar` | `ProgressBar(progress, style)`・`SetProgress` |
 | `ProgressRing` | `ProgressRing(isActive, progress, style)`・`SetProgress`・`SetIsActive` |
-| `Rectangle` | `Rectangle(style)`・`SetDropShadow(ColorShadow)`・`ClearDropShadow()`・`BeginFillColorAnimation(duration, keyFrames)`(`ColorKeyFrame(Color, KeyTime)` の列を直線でつないだ塗りの色を止めるまで繰り返す。この長方形専用のブラシを持つので `Style` の共有ブラシの色は変わらない)・`StopFillColorAnimation()`。角の丸みは Style の `CornerRadius`。ただし四隅が別の値の `PerCornerRadius` は例外になる |
+| `Rectangle` | `Rectangle(style)`・`SetDropShadow(ColorShadow)`・`ClearDropShadow()`・`BeginFillColorAnimation(duration, keyFrames)`(`ColorKeyFrame(Color, KeyTime)` の列を直線でつないだ塗りの色を止めるまで繰り返す。この長方形専用のブラシを持つので `Style` の共有ブラシの色は変わらない。動いている間に `Style` の `Fill` を当てても動きは置き換わらず、止めると最後に当てた `Fill` に戻る。`Fill` を当てていなければ止めた後も最初の途中経過の色)・`StopFillColorAnimation()`。角の丸みは Style の `CornerRadius`。ただし四隅が別の値の `PerCornerRadius` は例外になる |
 | `Ellipse` | `Ellipse(style)`。固有の操作は無い |
 | `Path` | `Path(PathData, style)`・`SetData`。`PathData` は SVG の道の文字列 |
 | `Viewbox` | `Viewbox(content, style)`・`SetContent`。中身を縦横比を保って自分の大きさに合わせる |

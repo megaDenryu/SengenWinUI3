@@ -6,15 +6,14 @@ namespace SengenWinUI3;
 
 // Rectangle の塗りの色を、Storyboard の ColorAnimationUsingKeyFrames で止めるまで繰り返し動かす。
 // 動かす色は、動きを始めるたびに作る専用の SolidColorBrush が持つ。Style の Fill のブラシは同じ Style を当てた部品で共有されるので、そのブラシの色は動かさない。
+// 本物の Fill は書かない。専用のブラシを返し、Rectangle の RectangleFill が本物へ書く。
 // 前提: UI スレッドで作る。
 internal sealed class FillColorAnimation : IDisposable
 {
-    private readonly WinUI.Shapes.Rectangle 形の元;
     private Storyboard 動き = new();
 
-    internal FillColorAnimation(WinUI.Shapes.Rectangle 形の元) => this.形の元 = 形の元;
-
-    internal void Begin(TimeSpan duration, ColorKeyFrame[] keyFrames)
+    // 前の動きを止めて新しい動きを始め、動かす色を持つ専用のブラシを返す。
+    internal SolidColorBrush Begin(TimeSpan duration, ColorKeyFrame[] keyFrames)
     {
         if (keyFrames.Length == 0)
         {
@@ -22,9 +21,9 @@ internal sealed class FillColorAnimation : IDisposable
         }
         動き.Stop();
         SolidColorBrush 専用のブラシ = new(keyFrames[0].Value.ToWinUI());
-        形の元.Fill = 専用のブラシ;
         動き = 動きを作る(専用のブラシ, duration, keyFrames);
         動き.Begin();
+        return 専用のブラシ;
     }
 
     internal void Stop() => 動き.Stop();

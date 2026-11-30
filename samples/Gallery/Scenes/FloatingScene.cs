@@ -15,7 +15,7 @@ internal sealed class FloatingScene : Scene
     {
         ポップアップ = Popup(StackPanel(縦に並べる見た目).Children(
             TextBlock("基準から横 0、縦 40 の位置"),
-            Button("閉じる").OnClick(ポップアップを閉じる)), new Point(0.Px, 40.Px), true);
+            Button("閉じる").OnClick(ポップアップを閉じる)), new Offset(0.Px, 40.Px), true);
         確認の画面 = ContentDialog("操作を確認する", TextBlock("3種類の結果を報告する"), new ContentDialogButtons
         {
             Primary = 文字からボタンの文字を作る("主の操作"),

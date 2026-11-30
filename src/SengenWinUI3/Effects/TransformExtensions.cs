@@ -7,7 +7,7 @@ namespace SengenWinUI3;
 public static class TransformExtensions
 {
     /// <summary>影の奥行きを保ち、配置位置からの横縦のずれを設定する。同じ値は設定し直さない。</summary>
-    public static T Translation<T>(this T node, Point offset) where T : Node
+    public static T Translation<T>(this T node, Offset offset) where T : Node
     {
         node.ThrowIfDestroyed();
         WinUI.FrameworkElement 本物 = node.Element;

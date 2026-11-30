@@ -26,18 +26,10 @@ public readonly record struct ScrollBarColors
         LightweightResources.Write(本物, "ScrollBarThumbBackground", ExpandedThumb);
         LightweightResources.Write(本物, "ScrollBarTrackFillPointerOver", ExpandedTrack);
         LightweightResources.Write(本物, "ScrollBarTrackFillDisabled", DisabledTrack);
-        押せない間のつまみを書く(本物);
+        Set押せない間のつまみの色(本物);
     }
 
     // 押せない間のつまみの色は、細いつまみ(ScrollBarPanningThumbBackgroundDisabled)と広げたつまみ(ScrollBarThumbFillDisabled)で別の資源から引かれる。ブラシは1つ作り、2つの資源名で共有する。
-    private void 押せない間のつまみを書く(WinUI.FrameworkElement 本物)
-    {
-        if (DisabledThumb is not { } 指定の塗り)
-        {
-            return;
-        }
-        WinUI.Media.Brush 共有する塗り = 指定の塗り.ToWinUI();
-        本物.Resources["ScrollBarPanningThumbBackgroundDisabled"] = 共有する塗り;
-        本物.Resources["ScrollBarThumbFillDisabled"] = 共有する塗り;
-    }
+    private void Set押せない間のつまみの色(WinUI.FrameworkElement 本物) =>
+        LightweightResources.Write(本物, ["ScrollBarPanningThumbBackgroundDisabled", "ScrollBarThumbFillDisabled"], DisabledThumb);
 }

@@ -7,10 +7,15 @@ internal sealed class StyleTarget<TElement>
     private readonly IStyleGroup<TElement>[] 当て方List;
     private readonly StyleItems 持つ項目;
 
-    internal StyleTarget(params IStyleGroup<TElement>[] 当て方List)
+    internal StyleTarget(params IStyleGroup<TElement>[] 当て方List) : this(StyleItems.None, 当て方List)
+    {
+    }
+
+    // 部品が自分で当てる項目は、当て方List に無い項目の印である。部品の ApplyStyle が Apply の後で当てる(Rectangle の Fill など)。
+    internal StyleTarget(StyleItems 部品が自分で当てる項目, params IStyleGroup<TElement>[] 当て方List)
     {
         this.当て方List = 当て方List;
-        持つ項目 = 当て方List.Aggregate(StyleItems.None, static (合わせた印, 当て方) => 合わせた印 | 当て方.Items);
+        持つ項目 = 当て方List.Aggregate(部品が自分で当てる項目, static (合わせた印, 当て方) => 合わせた印 | 当て方.Items);
     }
 
     // 部品が持たない項目があれば、何も当てずに例外を投げる。

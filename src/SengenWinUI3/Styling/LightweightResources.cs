@@ -15,11 +15,19 @@ internal static class LightweightResources
     }
 
     // 塗りが null の項目は、既定の色のままにする。
-    internal static void Write(WinUI.FrameworkElement 本物, string 資源名, Brush? 塗り)
+    internal static void Write(WinUI.FrameworkElement 本物, string 資源名, Brush? 塗り) => Write(本物, [資源名], 塗り);
+
+    // 同じ色を、テンプレートが別々に引く複数の資源名へ書く。ブラシは1つ作って共有する。
+    internal static void Write(WinUI.FrameworkElement 本物, IReadOnlyList<string> 資源名List, Brush? 塗り)
     {
-        if (塗り is { } 指定の塗り)
+        if (塗り is not { } 指定の塗り)
         {
-            本物.Resources[資源名] = 指定の塗り.ToWinUI();
+            return;
+        }
+        WinUI.Media.Brush 共有する塗り = 指定の塗り.ToWinUI();
+        foreach (string 資源名 in 資源名List)
+        {
+            本物.Resources[資源名] = 共有する塗り;
         }
     }
 }

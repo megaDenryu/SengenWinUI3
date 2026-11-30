@@ -8,7 +8,7 @@ public interface IRecyclableRow<in TItem>
 {
     /// <summary>
     /// この項目を見せる。<see cref="Show"/> の前に、前の項目は <see cref="Release"/> で解いてある。
-    /// <see cref="Show"/> が例外を投げても、一覧は <see cref="Release"/> を呼んで行を使い回しの待ちへ入れる。
+    /// <see cref="Show"/> が途中まで進んで例外を投げた行にも、一覧は <see cref="Release"/> を呼んで行を使い回しの待ちへ入れる。
     /// </summary>
     void Show(TItem item);
 

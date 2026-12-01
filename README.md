@@ -70,7 +70,7 @@ WinUI の型を公開の署名へ出すのは、移行の境目となる NodeHos
 | `LayoutPanel` | `LayoutPanel(layout, style)`・`Children`・`AddChild`・`InsertChild`・`DestroyChildren`。子の測り方と置き方を `NonVirtualizingLayout`(利用する側が派生して `MeasureOverride`・`ArrangeOverride` を書く。子は `NonVirtualizingLayoutContext` の `ChildCount`・`Measure(index, availableSize)`・`DesiredSize(index)`・`Arrange(index, rect)` で測り、置く)に任せる |
 | `TextBox` | `TextBox(text, placeholderText, acceptsReturn, textWrapping, style)`・`SetText`・`Text`(今の文字を読む)・`OnTextChanged`・`SetColors(TextBoxColors)`・`Selection`(`TextSelection`。カーソルの位置は `Start`)・`SetSelection(selection)`(変更を通知しない)・`IsComposing`(日本語入力の変換中なら true) |
 | `PasswordBox` | `PasswordBox(password, placeholderText, style)`・`SetPassword`・`OnPasswordChanged` |
-| `NumberBox` | `NumberBox(value, minimum, maximum, style)`・`SetValue`・`OnValueChanged` |
+| `NumberBox` | `NumberBox(value, minimum, maximum, style)`・`SetValue`・`OnValueChanged`。`value` と `SetValue` の引数と `OnValueChanged` の引数は `NumberBoxValue`(`EmptyNumber` が空の欄、`EnteredNumber(number)` が入っている数。`EnteredNumber` は NaN と無限大を渡すと例外)。利用者が欄を空にすると `OnValueChanged` は `EmptyNumber` を渡す |
 | `Slider` | `Slider(value, minimum, maximum, stepFrequency, style)`・`SetValue`・`Value`(今の値を読む)・`OnValueChanged`・`SetSmallChange`・`SetLargeChange`・`IsThumbToolTipEnabled`・`SetColors(SliderColors)` |
 | `CheckBox` | `CheckBox(isChecked, content, style)`・`SetIsChecked`・`OnCheckedChanged` |
 | `ToggleButton` | `ToggleButton(isChecked, content, style)`・`SetIsChecked`・`OnCheckedChanged`・`SetColors(ToggleButtonColors)` |

@@ -9,7 +9,7 @@ internal sealed class InputScene : Scene
     private static readonly Style 入力欄の見た目 = new() { Width = 320.Px };
     private readonly TextBox 文字入力 = TextBox("初期値", placeholderText: "文字を入力", style: 入力欄の見た目);
     private readonly PasswordBox パスワード入力 = PasswordBox("sample", "パスワード", 入力欄の見た目);
-    private readonly NumberBox 数値入力 = NumberBox(5, minimum: 0, maximum: 10, style: 入力欄の見た目);
+    private readonly NumberBox 数値入力 = NumberBox(new EnteredNumber(5), minimum: 0, maximum: 10, style: 入力欄の見た目);
     private readonly Slider スライダー = Slider(4, minimum: 0, maximum: 10, stepFrequency: 2, style: 入力欄の見た目);
     private readonly CheckBox チェック欄 = CheckBox(false, "チェックを入れる");
     private readonly ToggleButton 切り替えボタン = ToggleButton(false, "押し込みを切り替える");
@@ -19,7 +19,11 @@ internal sealed class InputScene : Scene
     {
         文字入力.OnTextChanged(文字 => Run.Report($"TextBox: {文字}"));
         パスワード入力.OnPasswordChanged(文字 => Run.Report($"PasswordBox: {文字.Length} 文字"));
-        数値入力.OnValueChanged(変わった後の数値 => Run.Report($"NumberBox: {変わった後の数値}"));
+        数値入力.OnValueChanged(変わった後の数値 => Run.Report(変わった後の数値 switch
+        {
+            EmptyNumber _ => "NumberBox: 空",
+            EnteredNumber 入力 => $"NumberBox: {入力.Number}",
+        }));
         スライダー.OnValueChanged(変わった後の数値 => Run.Report($"Slider: {変わった後の数値}"));
         チェック欄.OnCheckedChanged(変わった後の状態 => Run.Report($"CheckBox: {変わった後の状態}"));
         切り替えボタン.OnCheckedChanged(変わった後の状態 => Run.Report($"ToggleButton: {変わった後の状態}"));

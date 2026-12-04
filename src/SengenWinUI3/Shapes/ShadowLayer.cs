@@ -17,7 +17,8 @@ internal sealed class ShadowLayer : IDisposable
     internal ShadowLayer(WinUI.Shapes.Rectangle 形の元)
     {
         this.形の元 = 形の元;
-        Compositor 合成器 = ElementCompositionPreview.GetElementVisual(形の元).Compositor;
+        // 注意: 合成器を GetElementVisual で取らない。OpacityTransition などの暗黙の動きを持つ部品で GetElementVisual を呼ぶと、WinUI が UnauthorizedAccessException を投げる。
+        Compositor 合成器 = WinUI.Media.CompositionTarget.GetCompositorForCurrentThread();
         影 = 合成器.CreateDropShadow();
         入れ物 = 合成器.CreateSpriteVisual();
         入れ物.Shadow = 影;

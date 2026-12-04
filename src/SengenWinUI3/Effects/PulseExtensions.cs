@@ -12,6 +12,7 @@ public static class PulseExtensions
     /// <summary>
     /// 不透明度を、今の不透明度から <paramref name="lowest"/> まで下げて戻す動きを、<paramref name="period"/> を1周期として止めるまで繰り返す。
     /// 周期は 1 ミリ秒以上にする。繰り返し呼ぶと、前の動きを新しい動きで置き換える。
+    /// 部品の Composition の見た目を動かすので、OpacityTransition などの暗黙の動きを付けた部品に呼ぶと、WinUI が UnauthorizedAccessException を投げる。
     /// </summary>
     public static T PulseOpacity<T>(this T node, Ratio lowest, TimeSpan period) where T : Node
     {

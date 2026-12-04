@@ -58,7 +58,7 @@ public sealed class Popup : FloatingNode
         CollectedExceptions 集めた例外 = new();
         集めた例外.Run(閉じる);
         集めた例外.Run(中身置き場.DestroyContent);
-        本物.XamlRoot = null;
+        // 注意: XamlRoot を空に戻さない。WinUI は一度決めた XamlRoot を変えると COMException(Cannot change XamlRoot when it is already set)を投げ、開いたことのある Popup を持つウインドウを閉じるたびに落ちるためである
         集めた例外.ThrowIfAny();
     }
 

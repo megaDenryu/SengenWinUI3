@@ -5,6 +5,9 @@ namespace SengenWinUI3;
 /// <summary>基準の XamlRoot に確認の画面を出し、閉じた結果を返す。</summary>
 public sealed class ContentDialog : FloatingNode
 {
+    // WinUI は、同じ XamlRoot に同時に開ける ContentDialog を1つに限り、2つ目の ShowAsync は例外になる。出している画面を XamlRoot ごとに覚え、重なる呼び出しは出さずに結果で返す。
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<WinUI.XamlRoot, ContentDialog> 出している画面 = new();
+
     private readonly WinUI.Controls.ContentDialog 本物 = new();
     private readonly FloatingContent 中身置き場;
     private readonly DisplayedValue<WinUI.Controls.ContentDialog, string> 見出し;
@@ -19,15 +22,29 @@ public sealed class ContentDialog : FloatingNode
         中身置き場.SetContent(content);
     }
 
-    /// <summary>基準の XamlRoot へ表示する。同じ基準では繰り返し表示でき、別の基準へは付け替えない。</summary>
+    /// <summary>
+    /// 基準の XamlRoot へ表示する。同じ基準では繰り返し表示でき、別の基準へは付け替えない。
+    /// 同じ XamlRoot に確認の画面が出ている間は、出さずに <see cref="ContentDialogNotShownResult"/> を返す。表示中に破棄すると <see cref="ContentDialogDestroyedResult"/> を返す。
+    /// </summary>
     public async Task<ContentDialogResult> ShowAsync(Node anchor)
     {
         ThrowIfDestroyed();
         anchor.ThrowIfDestroyed();
         WinUI.XamlRoot 根 = anchor.Element.XamlRoot ?? throw new InvalidOperationException("ContentDialog の基準に XamlRoot が無い");
         AttachOnceTo(anchor, 本物.Hide);
+        if (出している画面.TryGetValue(根, out _)) return new ContentDialogNotShownResult();
         本物.XamlRoot = 根;
-        WinUI.Controls.ContentDialogResult 結果 = await 本物.ShowAsync();
+        出している画面.Add(根, this);
+        WinUI.Controls.ContentDialogResult 結果;
+        try
+        {
+            結果 = await 本物.ShowAsync();
+        }
+        finally
+        {
+            _ = 出している画面.Remove(根);
+        }
+        if (IsDestroyed) return new ContentDialogDestroyedResult();
         return 結果 switch
         {
             WinUI.Controls.ContentDialogResult.Primary => new ContentDialogPrimaryResult(),

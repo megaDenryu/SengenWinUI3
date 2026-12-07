@@ -68,6 +68,8 @@ internal sealed class FloatingScene : Scene
                 ContentDialogPrimaryResult => "主のボタンで閉じた",
                 ContentDialogSecondaryResult => "2つ目のボタンで閉じた",
                 ContentDialogCloseResult => "確認の画面を閉じた",
+                ContentDialogNotShownResult => "別の確認の画面が出ているので、出さなかった",
+                ContentDialogDestroyedResult => "確認の画面を破棄して閉じた",
             });
         }
         catch (Exception 例外)

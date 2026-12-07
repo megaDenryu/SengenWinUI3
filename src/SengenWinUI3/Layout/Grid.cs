@@ -2,7 +2,7 @@ using WinUI = Microsoft.UI.Xaml;
 
 namespace SengenWinUI3;
 
-/// <summary>子を行と列に配置する部品。子の位置は GridRow・GridColumn などのチェーンで設定する。子を入れるとき、GridRow・GridColumn の番号が定義の数以上なら例外を投げる。</summary>
+/// <summary>子を行と列に配置する部品。子の位置は GridRow・GridColumn などのチェーンで設定する。子を入れるとき、GridRow・GridColumn の番号が定義の数以上なら Trace の警告を出す。</summary>
 public sealed class Grid : Node, IHasChildren, IBackgroundTransitionNode
 {
     private readonly WinUI.Controls.Grid 本物 = new();
@@ -55,15 +55,15 @@ public sealed class Grid : Node, IHasChildren, IBackgroundTransitionNode
         本物.Children.Insert(index, child.Element);
     }
 
-    // 範囲の外の番号は WinUI が黙って端へ丸めるので、定義の数より大きい行・列の番号は入れる前に例外にする。定義が無い軸は、暗黙の1つとして数える。
+    // 範囲の外の番号は WinUI が黙って端へ丸めるので、定義の数以上の行・列の番号は、入れる前に Trace の警告にする(例外にしない)。定義が無い軸は、暗黙の1つとして数える。
     private void 子の位置が定義の中か確かめる(WinUI.FrameworkElement 子の本物)
     {
         int 行の数 = Math.Max(1, 本物.RowDefinitions.Count);
         int 列の数 = Math.Max(1, 本物.ColumnDefinitions.Count);
         int 行 = WinUI.Controls.Grid.GetRow(子の本物);
         int 列 = WinUI.Controls.Grid.GetColumn(子の本物);
-        if (行 >= 行の数) throw new InvalidOperationException($"Grid の行は {行の数} 個なのに、子の GridRow が {行} になっている");
-        if (列 >= 列の数) throw new InvalidOperationException($"Grid の列は {列の数} 個なのに、子の GridColumn が {列} になっている");
+        if (行 >= 行の数) System.Diagnostics.Trace.TraceWarning($"Grid の行は {行の数} 個なのに、子の GridRow が {行} になっている。WinUI は最後の行へ寄せる");
+        if (列 >= 列の数) System.Diagnostics.Trace.TraceWarning($"Grid の列は {列の数} 個なのに、子の GridColumn が {列} になっている。WinUI は最後の列へ寄せる");
     }
 
     void IHasChildren.RemoveChildElement(Node child) => _ = 本物.Children.Remove(child.Element);

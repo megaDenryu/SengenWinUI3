@@ -26,7 +26,7 @@ public sealed class Slider : Node, IControlNode
     internal override WinUI.FrameworkElement Element => 本物;
     WinUI.Controls.Control IControlNode.Control => 本物;
 
-    /// <summary>本物の今の値。利用者が動かした値も、<see cref="SetValue"/> の値が刻みへ丸められた後の値も読める。</summary>
+    /// <summary>本物の今の値。利用者が動かした値も読める。<see cref="SetValue"/> の値を本物が刻みなどで丸めた場合は、丸めた後の値を返す。</summary>
     public double Value
     {
         get

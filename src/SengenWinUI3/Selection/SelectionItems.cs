@@ -28,44 +28,20 @@ internal sealed class SelectionItems
 
     internal void Insert(int index, Node child)
     {
-        bool 前の操作中か = 項目の操作中か;
-        項目の操作中か = true;
-        try
-        {
-            項目List.Insert(index, child.Element);
-        }
-        finally
-        {
-            操作後の選択をそろえる(前の操作中か);
-        }
+        using 項目の操作 操作 = 項目の操作を始める();
+        項目List.Insert(index, child.Element);
     }
 
     internal void Remove(Node child)
     {
-        bool 前の操作中か = 項目の操作中か;
-        項目の操作中か = true;
-        try
-        {
-            _ = 項目List.Remove(child.Element);
-        }
-        finally
-        {
-            操作後の選択をそろえる(前の操作中か);
-        }
+        using 項目の操作 操作 = 項目の操作を始める();
+        _ = 項目List.Remove(child.Element);
     }
 
     internal void Clear()
     {
-        bool 前の操作中か = 項目の操作中か;
-        項目の操作中か = true;
-        try
-        {
-            項目List.Clear();
-        }
-        finally
-        {
-            操作後の選択をそろえる(前の操作中か);
-        }
+        using 項目の操作 操作 = 項目の操作を始める();
+        項目List.Clear();
     }
 
     internal void NotifyUserChange(Action<SelectionIndex> handler)
@@ -73,6 +49,14 @@ internal sealed class SelectionItems
         if (項目の操作中か) return;
         SelectionIndex 今の位置 = 今の選択位置を取る();
         if (選択.IsUserChange(今の位置)) handler(今の位置);
+    }
+
+    // 項目の操作は、これで始めて using で終える。終えたときに、操作で変わった選択を最後の設定値へ取り込み、旗を前の値へ戻す。
+    private 項目の操作 項目の操作を始める()
+    {
+        bool 前の操作中か = 項目の操作中か;
+        項目の操作中か = true;
+        return new 項目の操作(this, 前の操作中か);
     }
 
     private void 操作後の選択をそろえる(bool 前の操作中か)
@@ -85,5 +69,10 @@ internal sealed class SelectionItems
         {
             項目の操作中か = 前の操作中か;
         }
+    }
+
+    private readonly struct 項目の操作(SelectionItems 持ち主, bool 前の操作中か) : IDisposable
+    {
+        public void Dispose() => 持ち主.操作後の選択をそろえる(前の操作中か);
     }
 }

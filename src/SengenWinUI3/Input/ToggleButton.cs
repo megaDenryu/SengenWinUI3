@@ -38,12 +38,12 @@ public sealed class ToggleButton : Node, IControlNode, IBackgroundTransitionNode
         return this;
     }
 
-    /// <summary>切れているときと入っているときの、状態ごとの色を設定する。木へ入れる前に呼ぶ。読み込まれた後に呼ぶと例外を投げる。</summary>
+    /// <summary>切れているときと入っているときの、状態ごとの色を設定する。読み込まれた後に呼んでもよい。null の項目は書かないので、前に書いた色が残る。</summary>
     public ToggleButton SetColors(ToggleButtonColors colors)
     {
         ThrowIfDestroyed();
-        LightweightResources.ThrowIfLoaded(本物, this);
         colors.WriteTo(本物);
+        LightweightResources.RefreshIfLoaded(本物);
         return this;
     }
 

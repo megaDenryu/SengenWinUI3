@@ -42,12 +42,12 @@ public sealed class ScrollViewer : Node, IControlNode, IContentOwner
         return this;
     }
 
-    /// <summary>スクロールバーの、畳んでいる間・広げている間・押せない間の色を設定する。木へ入れる前に呼ぶ。読み込まれた後に呼ぶと例外を投げる。</summary>
+    /// <summary>スクロールバーの、畳んでいる間・広げている間・押せない間の色を設定する。読み込まれた後に呼んでもよい。null の項目は書かないので、前に書いた色が残る。</summary>
     public ScrollViewer SetColors(ScrollBarColors colors)
     {
         ThrowIfDestroyed();
-        LightweightResources.ThrowIfLoaded(本物, this);
         colors.WriteTo(本物);
+        LightweightResources.RefreshIfLoaded(本物);
         return this;
     }
 

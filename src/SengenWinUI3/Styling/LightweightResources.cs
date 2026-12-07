@@ -3,7 +3,9 @@ using WinUI = Microsoft.UI.Xaml;
 namespace SengenWinUI3;
 
 // WinUI の lightweight styling(部品ごとの Resources に、既定のテンプレートが引く名前でブラシを置いて色を替える仕組み)の書き込み。
-// 注意: テンプレートはリソースを読み込むときに1回引くので、読み込まれた後に書いても効かない。書き込みの前に ThrowIfLoaded で拒む。
+// 注意: テンプレートは ThemeResource の資源を読み込むときに1回引くので、読み込まれた後に書いても、そのままでは効かない。
+// 読み込まれた後にも替えられる部品(Button・ToggleButton・ScrollViewer)は、書いた後に RefreshIfLoaded を呼び、部品のテーマを一瞬だけ替えて戻すことで、テンプレートに資源を引き直させる。
+// 替えられない部品(TextBox・Slider)は、書き込みの前に ThrowIfLoaded で拒む。
 internal static class LightweightResources
 {
     internal static void ThrowIfLoaded(WinUI.FrameworkElement 本物, Node 部品)
@@ -14,7 +16,20 @@ internal static class LightweightResources
         }
     }
 
-    // 塗りが null の項目は、既定の色のままにする。
+    // 読み込み済みの部品へ、書いた資源を引き直させる。テーマを替えて戻す間に画面は描かれないので、見た目は書いた色へ替わるだけである。読み込まれていなければ、読み込みのときにテンプレートが引くので何もしない。
+    // 前提: UI スレッドで呼ぶ。
+    internal static void RefreshIfLoaded(WinUI.FrameworkElement 本物)
+    {
+        if (!本物.IsLoaded)
+        {
+            return;
+        }
+        WinUI.ElementTheme 元のテーマ = 本物.RequestedTheme;
+        本物.RequestedTheme = 元のテーマ == WinUI.ElementTheme.Dark ? WinUI.ElementTheme.Light : WinUI.ElementTheme.Dark;
+        本物.RequestedTheme = 元のテーマ;
+    }
+
+    // 塗りが null の項目は書かない。初めて書くときは既定の色のままになり、書いた後で null を渡しても、前に書いた色は残る。
     internal static void Write(WinUI.FrameworkElement 本物, string 資源名, Brush? 塗り) => Write(本物, [資源名], 塗り);
 
     // 同じ色を、テンプレートが別々に引く複数の資源名へ書く。ブラシは1つ作って共有する。

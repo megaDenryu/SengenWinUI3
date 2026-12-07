@@ -39,12 +39,12 @@ public sealed class Button : Node, IClickable, IControlNode, IContentOwner, IBac
         return this;
     }
 
-    /// <summary>ふだん・重ねた・押した・押せないの状態ごとの色を設定する。木へ入れる前に呼ぶ。読み込まれた後に呼ぶと例外を投げる。</summary>
+    /// <summary>ふだん・重ねた・押した・押せないの状態ごとの色を設定する。読み込まれた後に呼んでもよい。null の項目は書かないので、前に書いた色が残る。</summary>
     public Button SetColors(ButtonColors colors)
     {
         ThrowIfDestroyed();
-        LightweightResources.ThrowIfLoaded(本物, this);
         colors.WriteTo(本物, "Button", "");
+        LightweightResources.RefreshIfLoaded(本物);
         return this;
     }
 

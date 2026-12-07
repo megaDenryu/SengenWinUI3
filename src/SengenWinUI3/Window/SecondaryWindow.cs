@@ -7,8 +7,8 @@ namespace SengenWinUI3;
 public sealed class SecondaryWindow
 {
     private readonly WinUI.Window 本物 = new();
+    private readonly WindowHost 根の持ち主; // 根の破棄は、ウインドウの Closed を購読するこの型だけが行う。閉じる操作もこの型を通す
     private readonly Action<WindowClosingRequest> 閉じようとしたときに呼ぶ処理;
-    private bool 破棄したか;
 
     /// <summary>ウインドウを作る。まだ表示しない。表示は <see cref="Show"/> で行う。親を持つ部品は <paramref name="content"/> に渡せない。<paramref name="onClosing"/> は、利用者や OS がウインドウを閉じようとしたときの処理で、<see cref="WindowClosingRequest.Cancel"/> を呼ばなければ閉じる。<see cref="Destroy"/> による閉じ方では呼ばれない。</summary>
     public SecondaryWindow(string title, ViewSize initialSize, Node content, Action<WindowClosingRequest> onClosing)
@@ -16,13 +16,13 @@ public sealed class SecondaryWindow
         閉じようとしたときに呼ぶ処理 = onClosing;
         本物.Title = title;
         本物.AppWindow.Resize(new SizeInt32(Convert.ToInt32(initialSize.Width.Value), Convert.ToInt32(initialSize.Height.Value)));
-        本物.SetContent(content);
+        根の持ち主 = new WindowHost(本物);
+        根の持ち主.SetRoot(content);
         本物.AppWindow.Closing += On閉じようとした;
-        本物.Closed += On閉じた;
     }
 
-    /// <summary>閉じたか、<see cref="Destroy"/> を呼んだか。</summary>
-    public bool IsDestroyed => 破棄したか;
+    /// <summary>閉じたか、<see cref="Destroy"/> を呼んで閉じている途中か。<see cref="Destroy"/> が例外を投げてウインドウが残ったときは false に戻る。</summary>
+    public bool IsDestroyed => !根の持ち主.IsOpen;
 
     /// <summary>ウインドウの題名を替える。破棄した後には呼べない。</summary>
     public SecondaryWindow SetTitle(string title)
@@ -50,23 +50,16 @@ public sealed class SecondaryWindow
     }
 
     /// <summary>ウインドウを閉じて根を破棄する。2回目は何もしない。</summary>
-    public void Destroy()
-    {
-        if (破棄したか) return;
-        破棄したか = true;
-        本物.Close();
-    }
+    public void Destroy() => 根の持ち主.Close();
 
     private void On閉じようとした(Microsoft.UI.Windowing.AppWindow 閉じるウインドウ, Microsoft.UI.Windowing.AppWindowClosingEventArgs 出来事)
     {
-        if (破棄したか) return;
+        if (IsDestroyed) return;
         閉じようとしたときに呼ぶ処理(new WindowClosingRequest(() => 出来事.Cancel = true));
     }
 
-    private void On閉じた(object sender, WinUI.WindowEventArgs 出来事) => 破棄したか = true;
-
     private void 破棄済みなら例外を投げる()
     {
-        if (破棄したか) throw new InvalidOperationException("SecondaryWindow は破棄した後に操作された");
+        if (IsDestroyed) throw new InvalidOperationException("SecondaryWindow は破棄した後に操作された");
     }
 }

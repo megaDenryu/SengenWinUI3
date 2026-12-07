@@ -5,12 +5,12 @@ namespace SengenWinUI3;
 /// <summary>基準の部品から指定した位置へ、中身を重ねて出す。位置は、基準の左上からのずれ(<c>UI.Popup</c>)か、基準の上(<c>UI.PopupAbove</c>)で指定する。</summary>
 public sealed class Popup : FloatingNode
 {
-    private static readonly IDisposable 待っていない = new CallOnDispose(static () => { });
+    private static readonly Action 何もしない = static () => { };
 
     private readonly WinUI.Controls.Primitives.Popup 本物 = new();
     private readonly FloatingContent 中身置き場;
     private readonly PopupPlacement 置き方;
-    private IDisposable 読み込みの待ち = 待っていない; // 基準の読み込みを待つ購読。待っていなければ、解いても何もしない札
+    private 基準の待ち 待ち = new 待っていない(); // 基準の読み込みを待つ段階
 
     internal Popup(Node content, PopupPlacement placement, bool isLightDismissEnabled)
     {
@@ -34,7 +34,7 @@ public sealed class Popup : FloatingNode
         }
         else
         {
-            読み込みの待ち = this.WireRemovableEvent(基準, NodeEvents.Loaded, () => 読み込まれたら開く(基準));
+            待ち = new 読み込みを待っている(this.WireRemovableEvent(基準, NodeEvents.Loaded, () => 読み込まれたら開く(基準)));
         }
     }
 
@@ -53,14 +53,9 @@ public sealed class Popup : FloatingNode
         return this;
     }
 
-    internal override void OnDestroying()
-    {
-        CollectedExceptions 集めた例外 = new();
-        集めた例外.Run(閉じる);
-        集めた例外.Run(中身置き場.DestroyContent);
-        // 注意: XamlRoot を空に戻さない。WinUI は一度決めた XamlRoot を変えると COMException(Cannot change XamlRoot when it is already set)を投げ、開いたことのある Popup を持つウインドウを閉じるたびに落ちるためである
-        集めた例外.ThrowIfAny();
-    }
+    // 中身の破棄は、中身置き場を作ったときの登録で FloatingNode.Destroy が行う。
+    // 注意: XamlRoot を空に戻さない。WinUI は一度決めた XamlRoot を変えると COMException(Cannot change XamlRoot when it is already set)を投げ、開いたことのある Popup を持つウインドウを閉じるたびに落ちるためである
+    internal override void OnDestroying() => 閉じる();
 
     private void 開く(WinUI.FrameworkElement 基準)
     {
@@ -78,9 +73,19 @@ public sealed class Popup : FloatingNode
 
     private void 待機を解く()
     {
-        読み込みの待ち.Dispose();
-        読み込みの待ち = 待っていない;
+        Action 待ちを解く = 待ち switch
+        {
+            待っていない => 何もしない,
+            読み込みを待っている 待っている => 待っている.購読.Dispose,
+        };
+        待ち = new 待っていない(); // 解く処理が例外を投げても、待っている段階を残さない
+        待ちを解く();
     }
 
     private void 閉じる() { 待機を解く(); 本物.IsOpen = false; }
+
+    // 閉じている・基準の読み込みを待っている・開いているの3段階のうち、本物が知らない待つ段階だけを持つ。開いているかは、外側を押して閉じるなど WinUI が自分で変えるので、本物の IsOpen を正本にして写さない。
+    private sealed record 待っていない;
+    private sealed record 読み込みを待っている(IDisposable 購読);
+    private union 基準の待ち(待っていない, 読み込みを待っている);
 }

@@ -9,6 +9,7 @@ public abstract class FloatingNode : ILifetimeOwner
     private static readonly Action 何もしない = static () => { };
 
     private readonly Lifetime 寿命;
+    private readonly List<FloatingContent> 中身置き場List = []; // FloatingContent が作られるときに自分から預ける。中身を持たない浮かぶ部品では空のまま
     private 付けた先の状態 付けた先 = new 付けていない();
 
     private protected FloatingNode() => 寿命 = new(GetType().Name);
@@ -28,10 +29,17 @@ public abstract class FloatingNode : ILifetimeOwner
             付けてある 付けた状態 => 付けた状態.付けた先から外す,
         });
         集めた例外.Run(OnDestroying);
+        foreach (FloatingContent 中身置き場 in 中身置き場List)
+        {
+            集めた例外.Run(中身置き場.DestroyContent);
+        }
         集めた例外.ThrowIfAny();
     }
 
     internal bool IsDestroyed => 寿命.IsDestroyed;
+
+    // 前提: FloatingContent のコンストラクタだけが呼ぶ。中身の置き場を作ることが、この部品の破棄で中身を破棄する登録を兼ねるので、派生の部品は中身の破棄を呼び忘れられない。
+    internal void RegisterContent(FloatingContent 中身置き場) => 中身置き場List.Add(中身置き場);
 
     internal void ThrowIfDestroyed() => 寿命.ThrowIfDestroyed();
 

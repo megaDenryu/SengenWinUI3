@@ -6,11 +6,10 @@ namespace SengenWinUI3;
 public sealed class Flyout : FloatingNode, IFlyoutNode
 {
     private readonly WinUI.Controls.Flyout 本物 = new();
-    private readonly FloatingContent 中身置き場;
 
     internal Flyout(Node content)
     {
-        中身置き場 = new(this, 中身の本物 => 本物.Content = 中身の本物);
+        FloatingContent 中身置き場 = new(this, 中身の本物 => 本物.Content = 中身の本物); // 作ると破棄の登録を兼ねるので、Flyout は置き場を持ち続けない
         中身置き場.SetContent(content);
     }
 
@@ -23,11 +22,6 @@ public sealed class Flyout : FloatingNode, IFlyoutNode
         本物.Hide();
     }
 
-    internal override void OnDestroying()
-    {
-        CollectedExceptions 集めた例外 = new();
-        集めた例外.Run(本物.Hide);
-        集めた例外.Run(中身置き場.DestroyContent);
-        集めた例外.ThrowIfAny();
-    }
+    // 中身の破棄は、中身置き場を作ったときの登録で FloatingNode.Destroy が行う。
+    internal override void OnDestroying() => 本物.Hide();
 }

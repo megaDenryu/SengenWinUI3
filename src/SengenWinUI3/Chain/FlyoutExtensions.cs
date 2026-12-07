@@ -9,7 +9,7 @@ public static class FlyoutExtensions
     /// </summary>
     public static T Flyout<T>(this T node, Flyout flyout) where T : Node, IClickable
     {
-        flyout.AttachFlyoutTo(node, nameof(Flyout), node.AttachFlyout, node.DetachFlyout);
+        flyout.AttachAsPressFlyout(node);
         return node;
     }
 
@@ -19,7 +19,7 @@ public static class FlyoutExtensions
     /// </summary>
     public static T Flyout<T>(this T node, MenuFlyout menu) where T : Node, IClickable
     {
-        menu.AttachFlyoutTo(node, nameof(Flyout), node.AttachFlyout, node.DetachFlyout);
+        menu.AttachAsPressFlyout(node);
         return node;
     }
 }

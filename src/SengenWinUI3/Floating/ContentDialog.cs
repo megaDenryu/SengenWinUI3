@@ -81,11 +81,6 @@ public sealed class ContentDialog : FloatingNode
     /// <summary>表示中なら閉じる。</summary>
     public void Hide() { ThrowIfDestroyed(); 本物.Hide(); }
 
-    internal override void OnDestroying()
-    {
-        CollectedExceptions 集めた例外 = new();
-        集めた例外.Run(本物.Hide);
-        集めた例外.Run(中身置き場.DestroyContent);
-        集めた例外.ThrowIfAny();
-    }
+    // 中身の破棄は、中身置き場を作ったときの登録で FloatingNode.Destroy が行う。
+    internal override void OnDestroying() => 本物.Hide();
 }

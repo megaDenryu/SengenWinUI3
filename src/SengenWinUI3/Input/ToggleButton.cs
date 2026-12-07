@@ -3,7 +3,7 @@ using WinUI = Microsoft.UI.Xaml;
 namespace SengenWinUI3;
 
 /// <summary>2つの状態だけを持つ押し込みボタン。</summary>
-public sealed class ToggleButton : Node, IControlNode
+public sealed class ToggleButton : Node, IControlNode, IBackgroundTransitionNode
 {
     private static readonly EventBinding<WinUI.Controls.Primitives.ToggleButton, WinUI.RoutedEventHandler, EventArgs> 変更の出来事 = new(
         static (本物, 出来事を渡す) => (送信元, 出来事) => 出来事を渡す(EventArgs.Empty),
@@ -12,6 +12,7 @@ public sealed class ToggleButton : Node, IControlNode
 
     private readonly WinUI.Controls.Primitives.ToggleButton 本物 = new();
     private readonly InputValue<bool> 押し込まれているか;
+    private readonly ButtonBackgroundTransition 背景の遷移;
 
     internal ToggleButton(bool isChecked, string content)
     {
@@ -20,10 +21,14 @@ public sealed class ToggleButton : Node, IControlNode
         押し込まれているか = InputValue.Create(本物, isChecked,
             static (本物, 値) => (本物.IsChecked == true).Equals(値),
             static (本物, 値) => 本物.IsChecked = 値);
+        背景の遷移 = new(本物);
+        this.WireEventOfOwnElement<WinUI.FrameworkElement, WinUI.RoutedEventHandler>(本物, NodeEvents.Loaded, 背景の遷移.ApplyOnLoaded);
     }
 
     internal override WinUI.FrameworkElement Element => 本物;
     WinUI.Controls.Control IControlNode.Control => 本物;
+
+    WinUI.BrushTransition? IBackgroundTransitionNode.BackgroundTransition { set => 背景の遷移.Set(value); }
 
     /// <summary>プログラムから値を設定する。この操作では変更を通知しない。</summary>
     public ToggleButton SetIsChecked(bool isChecked)

@@ -20,12 +20,14 @@ internal static class FlyoutAttaching
         浮かぶ部品.AttachFlyoutTo(node, 右クリックで開く場所の印, 本物 => node.Element.ContextFlyout = 本物, () => node.Element.ContextFlyout = null);
 
     // 同じ印の名前の2回目と、別の部品に付けた浮かぶ部品は例外にする。浮かぶ部品だけを破棄すると、本物を置く先から外し、印を戻す。
+    // 印は本物を置けてから付ける。置くのが例外を投げたときに印が残ると、同じ場所へもう一度付けられなくなるためである。
     private static void AttachFlyoutTo<TFlyout>(this TFlyout 浮かぶ部品, Node node, string 印の名前,
         Action<WinUI.Controls.Primitives.FlyoutBase> 本物を置く, Action 本物を外す) where TFlyout : FloatingNode, IFlyoutNode
     {
         浮かぶ部品.ThrowIfAttached();
-        node.MarkWiredOnce(印の名前);
+        node.ThrowIfWired(印の名前);
         本物を置く(浮かぶ部品.FlyoutElement);
+        node.MarkWired(印の名前);
         浮かぶ部品.AttachTo(node, () =>
         {
             本物を外す();

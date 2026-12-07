@@ -90,7 +90,9 @@ public abstract class Node : IChildOwner, ILifetimeOwner
 
     internal IDisposable OwnRemovable(IDisposable resource) => 寿命.OwnRemovable(resource);
 
-    internal void MarkWiredOnce(string eventName) => 寿命.MarkWiredOnce(eventName);
+    internal void ThrowIfWired(string eventName) => 寿命.ThrowIfWired(eventName);
+
+    internal void MarkWired(string eventName) => 寿命.MarkWired(eventName);
 
     internal void UnmarkWired(string eventName) => 寿命.UnmarkWired(eventName);
 

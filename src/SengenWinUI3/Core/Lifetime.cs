@@ -51,13 +51,6 @@ internal sealed class Lifetime(string 持ち主の型の名前)
 
     internal void MarkWired(string eventName) => 配線済みの出来事.Mark(eventName);
 
-    // 1回だけの配線のうち、配線の途中で失敗しない付け方(Flyout など)。
-    internal void MarkWiredOnce(string eventName)
-    {
-        ThrowIfWired(eventName);
-        MarkWired(eventName);
-    }
-
     // 1回だけの配線を外したとき(付けた Flyout だけを破棄したとき)に印を戻し、また配線できるようにする。破棄の途中からも呼ばれる。
     internal void UnmarkWired(string eventName) => 配線済みの出来事.Unmark(eventName);
 

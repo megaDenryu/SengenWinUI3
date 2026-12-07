@@ -32,6 +32,14 @@ public sealed class PasswordBox : Node, IControlNode
         return this;
     }
 
+    /// <summary>文字を押している間だけ見せる目のボタンを出すかを決める(WinUI の <c>PasswordRevealMode</c> の <c>Peek</c> と <c>Hidden</c>)。既定は出す。画面を映す場面で入力した文字を見せたくない欄では false にする。</summary>
+    public PasswordBox ShowRevealButton(bool show)
+    {
+        ThrowIfDestroyed();
+        本物.PasswordRevealMode = show ? WinUI.Controls.PasswordRevealMode.Peek : WinUI.Controls.PasswordRevealMode.Hidden;
+        return this;
+    }
+
     /// <summary>利用者の変更を通知する。最後の設定値へ戻した場合は通知しない。2回目の登録は例外になる。</summary>
     public PasswordBox OnPasswordChanged(Action<string> handler) =>
         this.WireEvent(nameof(OnPasswordChanged), 本物, 変更の出来事, () => 利用者の変更を知らせる(handler));

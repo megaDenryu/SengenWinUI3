@@ -11,15 +11,16 @@ public sealed class NumberBox : Node, IControlNode
         static (本物, ハンドラ) => 本物.ValueChanged -= ハンドラ);
 
     private readonly WinUI.Controls.NumberBox 本物 = new();
-    private readonly InputValue<NumberBoxValue> 数値;
+    // 空の欄は NaN で持つ。union の等しさに頼らず、double の Equals(NaN どうしも等しい)で比べるためである。
+    private readonly InputValue<double> 数値;
 
     internal NumberBox(NumberBoxValue value, double minimum, double maximum)
     {
         本物.Minimum = minimum;
         本物.Maximum = maximum;
-        数値 = InputValue.Create(本物, value.ClampedTo(本物.Minimum, 本物.Maximum),
-            static (本物, 値) => NumberBoxValue.FromWinUI(本物.Value).Equals(値),
-            static (本物, 値) => 本物.Value = 値.ToWinUI());
+        数値 = InputValue.Create(本物, value.ClampedTo(本物.Minimum, 本物.Maximum).ToWinUI(),
+            static (本物, 値) => NumberBoxValue.FromWinUI(本物.Value).ToWinUI().Equals(値),
+            static (本物, 値) => 本物.Value = 値);
     }
 
     internal override WinUI.FrameworkElement Element => 本物;
@@ -30,7 +31,7 @@ public sealed class NumberBox : Node, IControlNode
     {
         ThrowIfDestroyed();
         // WinUI が範囲内へ収めた値も Set の通知として除くため、比較する値を先にそろえる。
-        数値.Set(value.ClampedTo(本物.Minimum, 本物.Maximum));
+        数値.Set(value.ClampedTo(本物.Minimum, 本物.Maximum).ToWinUI());
         return this;
     }
 
@@ -43,6 +44,6 @@ public sealed class NumberBox : Node, IControlNode
     private void 利用者の変更を知らせる(Action<NumberBoxValue> 呼ぶ)
     {
         NumberBoxValue 今の数値 = NumberBoxValue.FromWinUI(本物.Value);
-        if (数値.IsUserChange(今の数値)) 呼ぶ(今の数値);
+        if (数値.IsUserChange(今の数値.ToWinUI())) 呼ぶ(今の数値);
     }
 }

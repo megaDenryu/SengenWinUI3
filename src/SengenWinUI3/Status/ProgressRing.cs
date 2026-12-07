@@ -5,18 +5,13 @@ namespace SengenWinUI3;
 /// <summary>円で進みを表示する部品。確定した進みは Ratio の 0〜1 で指定する。</summary>
 public sealed class ProgressRing : Node, IControlNode
 {
-    private readonly WinUI.Controls.ProgressRing 本物 = new() { Minimum = 0, Maximum = 1 };
+    private readonly WinUI.Controls.ProgressRing 本物 = new() { Minimum = ProgressDisplay.最小, Maximum = ProgressDisplay.最大 };
     private readonly DisplayedValue<WinUI.Controls.ProgressRing, ProgressState> 進み;
     private readonly DisplayedValue<WinUI.Controls.ProgressRing, bool> 動作中か;
 
     internal ProgressRing(bool isActive, ProgressState progress)
     {
-        進み = new(本物, progress, static (本物, 値) =>
-        {
-            (bool 不確定か, double 割合) = ProgressDisplay.Target(値, 本物.Value);
-            本物.Value = 割合;
-            本物.IsIndeterminate = 不確定か;
-        });
+        進み = new(本物, progress, static (本物, 値) => ProgressDisplay.Show(値, 本物));
         動作中か = new(本物, isActive, static (本物, 値) => 本物.IsActive = 値);
     }
 

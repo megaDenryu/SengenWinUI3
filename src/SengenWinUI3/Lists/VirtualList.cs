@@ -5,7 +5,7 @@ namespace SengenWinUI3;
 
 /// <summary>
 /// 見えている行の部品だけを作り、見えなくなった行の部品を別の項目で使い回す一覧。作る関数は <see cref="UI.VirtualList{TItem, TRow}(Func{TRow}, Style?)"/>。
-/// スクロールは持たないので、<see cref="ScrollViewer"/> の中に置く(外側のスクロールの見えている範囲で行を作る)。
+/// スクロールは持たないので、<see cref="ScrollViewer"/> の中に置く(外側のスクロールの見えている範囲で行を作る)。ScrollViewer の外や、高さの決まらない親の中に置くと、行の使い回しが効かず件数ぶんの行を作るので、読み込まれた後に Trace の警告を出す。
 /// 行は使い回されて別の項目を見せるので、行の出来事は作るときに1回だけ配線し、ハンドラへは行がいま見せている項目の ID を渡す。
 /// 行は <see cref="Component"/> の派生にし、Show で値を設定する。行の作者は Release で項目に結び付いた資源を解く。
 /// 行は縦に並べる。<see cref="Style.Spacing"/> を当てると行と行の間隔になる(後から当て直すと替わる)。<see cref="Style.Margin"/> は一覧の外側の余白になる。
@@ -24,6 +24,8 @@ public sealed class VirtualList<TItem, TRow> : Node where TRow : Component, IRec
         本物.Layout = new WinUI.Controls.StackLayout();
         本物.ItemTemplate = new RowElementFactory(項目を見せる行を用意する, 行を待ちへ入れる);
         本物.ItemsSource = 項目List;
+        this.WireEventOfOwnElement<WinUI.FrameworkElement, WinUI.RoutedEventHandler>(本物, NodeEvents.Loaded,
+            () => VirtualListPlacement.WarnIfMisplaced(本物, () => IsDestroyed)); // 置き方の誤りは、読み込まれた後の警告で知らせる(例外にしない)
     }
 
     internal override WinUI.FrameworkElement Element => 本物;

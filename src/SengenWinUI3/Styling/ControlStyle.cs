@@ -17,11 +17,7 @@ internal static class ControlStyle
         StyleGroups.BorderBrush<WinUI.Controls.Control>(static (本物, 値) => 本物.BorderBrush = 値),
         StyleGroups.BorderThickness<WinUI.Controls.Control>(static (本物, 値) => 本物.BorderThickness = 値),
         StyleGroups.CornerRadius<WinUI.Controls.Control>(static (本物, 値) => 本物.CornerRadius = 値),
-        new StyleGroup<WinUI.Controls.Control>(
-            StyleItems.HorizontalContentAlignment | StyleItems.VerticalContentAlignment,
-            static (見た目, 本物) =>
-            {
-                if (見た目.HorizontalContentAlignment is { } 横の寄せ方) 本物.HorizontalContentAlignment = 横の寄せ方.ToWinUI();
-                if (見た目.VerticalContentAlignment is { } 縦の寄せ方) 本物.VerticalContentAlignment = 縦の寄せ方.ToWinUI();
-            }));
+        StyleGroups.ContentAlignment<WinUI.Controls.Control>(
+            static (本物, 値) => 本物.HorizontalContentAlignment = 値,
+            static (本物, 値) => 本物.VerticalContentAlignment = 値));
 }

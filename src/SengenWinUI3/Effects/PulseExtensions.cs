@@ -27,19 +27,22 @@ public static class PulseExtensions
         動き.Duration = period;
         動き.IterationBehavior = AnimationIterationBehavior.Forever;
         見た目.StartAnimation(不透明度の名前, 動き);
+        node.IsPulsing = true;
         return node;
     }
 
     /// <summary>
-    /// <see cref="PulseOpacity{T}"/> の動きを止め、不透明度を部品の Opacity に戻す。動かしていなければ何もしない。
+    /// <see cref="PulseOpacity{T}"/> の動きを止め、不透明度を部品の Opacity に戻す。動かしていなければ何もしない(OpacityTransition の動きを妨げない)。
     /// </summary>
     public static T StopPulse<T>(this T node) where T : Node
     {
         node.ThrowIfDestroyed();
+        if (!node.IsPulsing) return node;
         WinUI.FrameworkElement 本物 = node.Element;
         Visual 見た目 = ElementCompositionPreview.GetElementVisual(本物);
         見た目.StopAnimation(不透明度の名前);
         見た目.Opacity = float.CreateChecked(本物.Opacity);
+        node.IsPulsing = false;
         return node;
     }
 }

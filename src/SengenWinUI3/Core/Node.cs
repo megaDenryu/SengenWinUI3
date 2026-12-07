@@ -12,6 +12,9 @@ public abstract class Node : IChildOwner, ILifetimeOwner
 
     internal abstract WinUI.FrameworkElement Element { get; }
 
+    // PulseOpacity が Composition の動きで不透明度を動かしている間は true。動かしていないときの StopPulse が不透明度を書かないために持つ。
+    internal bool IsPulsing { get; set; }
+
     /// <summary>後片付けを始めた後は true。利用する側は、UI スレッドへ送った反映の前にもこの値を調べられる。</summary>
     public bool IsDestroyed => 寿命.IsDestroyed;
 

@@ -5,17 +5,12 @@ namespace SengenWinUI3;
 /// <summary>棒で進みを表示する部品。確定した進みは Ratio の 0〜1 で指定する。</summary>
 public sealed class ProgressBar : Node, IControlNode
 {
-    private readonly WinUI.Controls.ProgressBar 本物 = new() { Minimum = 0, Maximum = 1 };
+    private readonly WinUI.Controls.ProgressBar 本物 = new() { Minimum = ProgressDisplay.最小, Maximum = ProgressDisplay.最大 };
     private readonly DisplayedValue<WinUI.Controls.ProgressBar, ProgressState> 進み;
 
     internal ProgressBar(ProgressState progress)
     {
-        進み = new(本物, progress, static (本物, 値) =>
-        {
-            (bool 不確定か, double 割合) = ProgressDisplay.Target(値, 本物.Value);
-            本物.Value = 割合;
-            本物.IsIndeterminate = 不確定か;
-        });
+        進み = new(本物, progress, static (本物, 値) => ProgressDisplay.Show(値, 本物));
     }
 
     internal override WinUI.FrameworkElement Element => 本物;

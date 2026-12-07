@@ -12,11 +12,7 @@ internal static class StackPanelStyle
         StyleGroups.BorderBrush<WinUI.Controls.StackPanel>(static (本物, 値) => 本物.BorderBrush = 値),
         StyleGroups.BorderThickness<WinUI.Controls.StackPanel>(static (本物, 値) => 本物.BorderThickness = 値),
         StyleGroups.CornerRadius<WinUI.Controls.StackPanel>(static (本物, 値) => 本物.CornerRadius = 値),
-        new StyleGroup<WinUI.Controls.StackPanel>(
-            StyleItems.Orientation | StyleItems.Spacing,
-            static (style, 本物) =>
-            {
-                if (style.Orientation is { } 向き) 本物.Orientation = 向き.ToWinUI();
-                if (style.Spacing is { } 間隔) 本物.Spacing = 間隔.Value;
-            }));
+        StyleGroups.OrientationAndSpacing<WinUI.Controls.StackPanel>(
+            static (本物, 値) => 本物.Orientation = 値,
+            static (本物, 値) => 本物.Spacing = 値));
 }

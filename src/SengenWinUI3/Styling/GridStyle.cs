@@ -12,11 +12,7 @@ internal static class GridStyle
         StyleGroups.BorderBrush<WinUI.Controls.Grid>(static (本物, 値) => 本物.BorderBrush = 値),
         StyleGroups.BorderThickness<WinUI.Controls.Grid>(static (本物, 値) => 本物.BorderThickness = 値),
         StyleGroups.CornerRadius<WinUI.Controls.Grid>(static (本物, 値) => 本物.CornerRadius = 値),
-        new StyleGroup<WinUI.Controls.Grid>(
-            StyleItems.RowSpacing | StyleItems.ColumnSpacing,
-            static (見た目, 本物) =>
-            {
-                if (見た目.RowSpacing is { } 行の間隔) 本物.RowSpacing = 行の間隔.Value;
-                if (見た目.ColumnSpacing is { } 列の間隔) 本物.ColumnSpacing = 列の間隔.Value;
-            }));
+        StyleGroups.GridSpacing<WinUI.Controls.Grid>(
+            static (本物, 値) => 本物.RowSpacing = 値,
+            static (本物, 値) => 本物.ColumnSpacing = 値));
 }

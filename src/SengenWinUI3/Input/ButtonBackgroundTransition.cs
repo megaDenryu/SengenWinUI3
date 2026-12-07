@@ -35,6 +35,7 @@ internal sealed class ButtonBackgroundTransition(WinUI.Controls.Control 本物)
             根.BackgroundTransition = 遷移;
             return;
         }
-        throw new InvalidOperationException($"{本物.GetType().Name} の既定のテンプレートの根に、名前が {根の名前} の ContentPresenter が見つからない。背景の遷移の時間を当てられない");
+        // 根が見つからなくても、画面を開けなくしない。遷移は置き換えず、既定の時間のまま進める。
+        System.Diagnostics.Trace.TraceWarning($"{本物.GetType().Name} の既定のテンプレートの根に、名前が {根の名前} の ContentPresenter が見つからない。BackgroundTransition の時間を当てられず、既定の時間のままになる");
     }
 }

@@ -16,9 +16,9 @@ public readonly record struct TextBoxStateColors
 
     internal void WriteTo(WinUI.FrameworkElement 本物, string 状態の末尾)
     {
-        LightweightResources.Write(本物, $"TextControlBackground{状態の末尾}", Background);
-        LightweightResources.Write(本物, $"TextControlForeground{状態の末尾}", Foreground);
-        LightweightResources.Write(本物, $"TextControlPlaceholderForeground{状態の末尾}", PlaceholderForeground);
-        LightweightResources.Write(本物, $"TextControlBorderBrush{状態の末尾}", BorderBrush);
+        LightweightResources.Write(本物, new(LightweightResourceKind.TextControl, LightweightResourceItems.Background, 状態の末尾), Background);
+        LightweightResources.Write(本物, new(LightweightResourceKind.TextControl, LightweightResourceItems.Foreground, 状態の末尾), Foreground);
+        LightweightResources.Write(本物, new(LightweightResourceKind.TextControl, LightweightResourceItems.PlaceholderForeground, 状態の末尾), PlaceholderForeground);
+        LightweightResources.Write(本物, new(LightweightResourceKind.TextControl, LightweightResourceItems.BorderBrush, 状態の末尾), BorderBrush);
     }
 }

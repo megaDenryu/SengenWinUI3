@@ -12,11 +12,11 @@ public readonly record struct ButtonStateColors
     /// <summary>枠線の塗り。</summary>
     public Brush? BorderBrush { get; init; }
 
-    // 資源名は「頭 + 項目 + 状態の末尾」(ButtonBackgroundPointerOver など)。
-    internal void WriteTo(WinUI.FrameworkElement 本物, string 資源名の頭, string 状態の末尾)
+    // 資源名は「部品の種類 + 項目 + 状態の末尾」(ButtonBackgroundPointerOver など)。
+    internal void WriteTo(WinUI.FrameworkElement 本物, LightweightResourceKind 種類, string 状態の末尾)
     {
-        LightweightResources.Write(本物, $"{資源名の頭}Background{状態の末尾}", Background);
-        LightweightResources.Write(本物, $"{資源名の頭}Foreground{状態の末尾}", Foreground);
-        LightweightResources.Write(本物, $"{資源名の頭}BorderBrush{状態の末尾}", BorderBrush);
+        LightweightResources.Write(本物, new(種類, LightweightResourceItems.Background, 状態の末尾), Background);
+        LightweightResources.Write(本物, new(種類, LightweightResourceItems.Foreground, 状態の末尾), Foreground);
+        LightweightResources.Write(本物, new(種類, LightweightResourceItems.BorderBrush, 状態の末尾), BorderBrush);
     }
 }

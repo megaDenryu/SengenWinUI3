@@ -22,14 +22,16 @@ public readonly record struct ScrollBarColors
     // 注意: 資源名は WinUI の既定のテンプレートが ThemeResource で引くものだけである。StaticResource で引かれる資源は、部品の Resources に置いても効かない。
     internal void WriteTo(WinUI.FrameworkElement 本物)
     {
-        LightweightResources.Write(本物, "ScrollBarPanningThumbBackground", CollapsedThumb);
-        LightweightResources.Write(本物, "ScrollBarThumbBackground", ExpandedThumb);
-        LightweightResources.Write(本物, "ScrollBarTrackFillPointerOver", ExpandedTrack);
-        LightweightResources.Write(本物, "ScrollBarTrackFillDisabled", DisabledTrack);
+        LightweightResources.Write(本物, 鍵を作る(LightweightResourceItems.PanningThumbBackground, LightweightResourceStates.Normal), CollapsedThumb);
+        LightweightResources.Write(本物, 鍵を作る(LightweightResourceItems.ThumbBackground, LightweightResourceStates.Normal), ExpandedThumb);
+        LightweightResources.Write(本物, 鍵を作る(LightweightResourceItems.TrackFill, LightweightResourceStates.PointerOver), ExpandedTrack);
+        LightweightResources.Write(本物, 鍵を作る(LightweightResourceItems.TrackFill, LightweightResourceStates.Disabled), DisabledTrack);
         Set押せない間のつまみの色(本物);
     }
 
     // 押せない間のつまみの色は、細いつまみ(ScrollBarPanningThumbBackgroundDisabled)と広げたつまみ(ScrollBarThumbFillDisabled)で別の資源から引かれる。ブラシは1つ作り、2つの資源名で共有する。
     private void Set押せない間のつまみの色(WinUI.FrameworkElement 本物) =>
-        LightweightResources.Write(本物, ["ScrollBarPanningThumbBackgroundDisabled", "ScrollBarThumbFillDisabled"], DisabledThumb);
+        LightweightResources.Write(本物, [鍵を作る(LightweightResourceItems.PanningThumbBackground, LightweightResourceStates.Disabled), 鍵を作る(LightweightResourceItems.ThumbFill, LightweightResourceStates.Disabled)], DisabledThumb);
+
+    private static LightweightResourceKey 鍵を作る(string 項目, string 状態の末尾) => new(LightweightResourceKind.ScrollBar, 項目, 状態の末尾);
 }

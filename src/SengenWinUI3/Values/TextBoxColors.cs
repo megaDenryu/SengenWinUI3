@@ -16,9 +16,9 @@ public readonly record struct TextBoxColors
 
     internal void WriteTo(WinUI.FrameworkElement 本物)
     {
-        Normal.WriteTo(本物, "");
-        PointerOver.WriteTo(本物, "PointerOver");
-        Focused.WriteTo(本物, "Focused");
-        Disabled.WriteTo(本物, "Disabled");
+        Normal.WriteTo(本物, LightweightResourceStates.Normal);
+        PointerOver.WriteTo(本物, LightweightResourceStates.PointerOver);
+        Focused.WriteTo(本物, LightweightResourceStates.Focused);
+        Disabled.WriteTo(本物, LightweightResourceStates.Disabled);
     }
 }

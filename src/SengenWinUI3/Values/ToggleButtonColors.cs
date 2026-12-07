@@ -12,7 +12,7 @@ public readonly record struct ToggleButtonColors
 
     internal void WriteTo(WinUI.FrameworkElement 本物)
     {
-        Unchecked.WriteTo(本物, "ToggleButton", "");
-        Checked.WriteTo(本物, "ToggleButton", "Checked");
+        Unchecked.WriteTo(本物, LightweightResourceKind.ToggleButton, LightweightResourceStates.Normal);
+        Checked.WriteTo(本物, LightweightResourceKind.ToggleButton, LightweightResourceStates.Checked);
     }
 }

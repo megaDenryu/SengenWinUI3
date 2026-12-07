@@ -43,7 +43,7 @@ public sealed class Button : Node, IClickable, IControlNode, IContentOwner, IBac
     public Button SetColors(ButtonColors colors)
     {
         ThrowIfDestroyed();
-        colors.WriteTo(本物, "Button", "");
+        colors.WriteTo(本物, LightweightResourceKind.Button, LightweightResourceStates.Normal);
         LightweightResources.RefreshIfLoaded(本物);
         return this;
     }

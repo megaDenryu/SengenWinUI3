@@ -7,6 +7,7 @@ internal sealed class Lifetime(string 持ち主の型の名前)
     private readonly EventWiringMarks 配線済みの出来事 = new();
     private readonly 作ったスレッドの確認 スレッドの確認 = new(持ち主の型の名前);
     private Dictionary<string, IDisposable>? 置き換えられる資源の札Map;
+    private List<IDisposable>? 預け先から外れる札List; // 自分を Own で預けた先での札。自分だけを先に破棄したときに解き、預け先の後片付けList から外れる
 
     internal bool IsDestroyed { get; private set; }
 
@@ -21,15 +22,37 @@ internal sealed class Lifetime(string 持ち主の型の名前)
 
     internal void OwnDisposable(IDisposable resource)
     {
-        ThrowIfDestroyed();
+        if (破棄済みならその場で解く(resource)) return;
         後片付けList.Add(resource);
     }
 
     // 返した値を Dispose すると先に解ける。Dispose しなくても破棄で解ける。
     internal IDisposable OwnRemovable(IDisposable resource)
     {
-        ThrowIfDestroyed();
+        if (破棄済みならその場で解く(resource)) return 解いた後の札;
         return 後片付けList.AddRemovable(resource);
+    }
+
+    // 自分を預け先へ預けたときの札を持つ。自分だけを先に破棄したら札を解き、預け先が破棄済みの自分を最後まで持ち続けないようにする。
+    internal void 預け先の札を持つ(IDisposable 預け先での札)
+    {
+        スレッドの確認.今のスレッドを確かめる();
+        if (IsDestroyed)
+        {
+            預け先での札.Dispose();
+            return;
+        }
+        (預け先から外れる札List ??= []).Add(預け先での札);
+    }
+
+    // 破棄済みなら、預けられた資源を預からずにその場で Dispose し、Trace の警告にする。例外にすると、預けようとした資源(await の後に預ける購読など)が誰にも解かれずに残るためである。
+    private bool 破棄済みならその場で解く(IDisposable resource)
+    {
+        スレッドの確認.今のスレッドを確かめる();
+        if (!IsDestroyed) return false;
+        System.Diagnostics.Trace.TraceWarning($"{持ち主の型の名前} は破棄済みなので、預けられた資源を預からず、その場で解いた");
+        resource.Dispose();
+        return true;
     }
 
     // 名前ごとに1つだけ持てる資源。同じ名前でもう一度渡すと、前の資源を Dispose して置き換える。破棄では、最後に渡した資源だけが解かれる。
@@ -62,5 +85,13 @@ internal sealed class Lifetime(string 持ち主の型の名前)
         スレッドの確認.今のスレッドを確かめる();
         IsDestroyed = true;
         後片付けList.DisposeAll(集めた例外);
+        List<IDisposable>? 解く札List = 預け先から外れる札List;
+        預け先から外れる札List = null;
+        foreach (IDisposable 預け先での札 in 解く札List ?? [])
+        {
+            集めた例外.Run(預け先での札.Dispose);
+        }
     }
+
+    private static readonly IDisposable 解いた後の札 = new CallOnDispose(static () => { });
 }

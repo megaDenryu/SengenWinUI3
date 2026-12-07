@@ -90,11 +90,11 @@ public sealed class TextBox : Node, IControlNode
         }
     }
 
-    /// <summary>ふだん・重ねた・フォーカス・押せないの状態ごとの色を設定する。木へ入れる前に呼ぶ。読み込まれた後に呼ぶと例外を投げる。</summary>
+    /// <summary>ふだん・重ねた・フォーカス・押せないの状態ごとの色を設定する。木へ入れる前に呼ぶ。読み込まれた後に呼ぶと、書かずに Trace の警告を出す。</summary>
     public TextBox SetColors(TextBoxColors colors)
     {
         ThrowIfDestroyed();
-        LightweightResources.ThrowIfLoaded(本物, this);
+        if (LightweightResources.読み込まれた後なら警告する(本物, this)) return this;
         colors.WriteTo(本物);
         return this;
     }

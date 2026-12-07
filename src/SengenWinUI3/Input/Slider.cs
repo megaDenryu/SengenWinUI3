@@ -69,11 +69,11 @@ public sealed class Slider : Node, IControlNode
         return this;
     }
 
-    /// <summary>線・値の側の線・つまみの色を設定する。木へ入れる前に呼ぶ。読み込まれた後に呼ぶと例外を投げる。</summary>
+    /// <summary>線・値の側の線・つまみの色を設定する。木へ入れる前に呼ぶ。読み込まれた後に呼ぶと、書かずに Trace の警告を出す。</summary>
     public Slider SetColors(SliderColors colors)
     {
         ThrowIfDestroyed();
-        LightweightResources.ThrowIfLoaded(本物, this);
+        if (LightweightResources.読み込まれた後なら警告する(本物, this)) return this;
         colors.WriteTo(本物);
         return this;
     }

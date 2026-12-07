@@ -8,4 +8,10 @@ public union ContentDialogButton(HiddenDialogButton, DialogButtonText)
         HiddenDialogButton => string.Empty,
         DialogButtonText 表示 => 表示.Text,
     };
+
+    internal bool IsHidden => this switch
+    {
+        HiddenDialogButton => true,
+        DialogButtonText => false,
+    };
 }

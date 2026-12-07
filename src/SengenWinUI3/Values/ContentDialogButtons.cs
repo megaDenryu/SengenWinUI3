@@ -11,4 +11,7 @@ public sealed class ContentDialogButtons
 
     /// <summary>閉じるボタン。</summary>
     public required ContentDialogButton Close { get; init; }
+
+    // 3つとも隠すと、利用者がボタンで閉じられない確認の画面になる。ContentDialog が作るときに確かめて警告にする。
+    internal bool AllHidden => Primary.IsHidden && Secondary.IsHidden && Close.IsHidden;
 }

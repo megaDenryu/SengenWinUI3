@@ -18,6 +18,10 @@ public sealed class ContentDialog : FloatingNode
         本物.PrimaryButtonText = buttons.Primary.ToWinUI();
         本物.SecondaryButtonText = buttons.Secondary.ToWinUI();
         本物.CloseButtonText = buttons.Close.ToWinUI();
+        if (buttons.AllHidden)
+        {
+            System.Diagnostics.Trace.TraceWarning("ContentDialog のボタンが3つとも隠してある。利用者がボタンで閉じられない。少なくとも1つを表示する");
+        }
         中身置き場 = new(this, 中身 => 本物.Content = 中身);
         中身置き場.SetContent(content);
     }

@@ -7,7 +7,7 @@ namespace SengenWinUI3;
 // 動いているかは、状態が色が動いているの場合かどうかだけで決まり、動きの本体(FillColorAnimation)は、その場合だけが持つ。
 // Style を当てた時期(動きの前か最中か)で、止めた後の塗りは変わらない。
 // 前提: UI スレッドで使う。
-internal sealed class RectangleFill(WinUI.Shapes.Rectangle 本物) : IDisposable
+internal sealed class RectangleFill(WinUI.Shapes.Rectangle 本物)
 {
     private 塗りの状態 状態 = new 土台だけ(null);
 
@@ -53,7 +53,8 @@ internal sealed class RectangleFill(WinUI.Shapes.Rectangle 本物) : IDisposable
         }
     }
 
-    public void Dispose()
+    // 持ち主の Rectangle が、破棄のときに CallOnDispose で呼ぶ(この型を IDisposable にすると、持ち主が CA1001 で IDisposable を求められるため)
+    public void 片付ける()
     {
         if (状態 is 色が動いている 動いている)
         {

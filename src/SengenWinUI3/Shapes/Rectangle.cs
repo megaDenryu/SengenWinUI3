@@ -14,7 +14,7 @@ public sealed class Rectangle : Node
     {
         塗り = new(本物);
         光 = new(光を作って預ける);
-        OwnDisposable(塗り);
+        OwnDisposable(new CallOnDispose(塗り.片付ける));
     }
 
     internal override WinUI.FrameworkElement Element => 本物;

@@ -25,7 +25,8 @@ internal static class LightweightResources
             return;
         }
         WinUI.ElementTheme 元のテーマ = 本物.RequestedTheme;
-        本物.RequestedTheme = 元のテーマ == WinUI.ElementTheme.Dark ? WinUI.ElementTheme.Light : WinUI.ElementTheme.Dark;
+        // 今の実際のテーマ(ActualTheme)の逆へ替える。元が Default のとき、濃い色の PC で Dark へ替えても実際のテーマが変わらず、資源が引き直されないため
+        本物.RequestedTheme = 本物.ActualTheme == WinUI.ElementTheme.Dark ? WinUI.ElementTheme.Light : WinUI.ElementTheme.Dark;
         本物.RequestedTheme = 元のテーマ;
     }
 

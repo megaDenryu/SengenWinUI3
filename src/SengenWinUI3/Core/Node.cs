@@ -44,6 +44,9 @@ public abstract class Node : IChildOwner, ILifetimeOwner
 
     internal void ThrowIfDestroyed() => 寿命.ThrowIfDestroyed();
 
+    // 今、親(別の部品の子)になっているか。Own(Node) が、別の画面の木に入っている部品を預からないために読む。
+    internal bool HasParent => 親子関係.HasOwner;
+
     // 種類ごとの見た目の当て方。既定は、どの項目も持たない部品として、null でない項目があれば例外を投げる。
     internal virtual void ApplyStyle(Style style) => style.ThrowIfUnsupported(StyleItems.None, this);
 

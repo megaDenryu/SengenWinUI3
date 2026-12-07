@@ -4,15 +4,19 @@ namespace SengenWinUI3;
 
 /// <summary>
 /// マウス・ペン・指の出来事の中身。X と Y は出来事を受けた部品の左上からの長さである。
-/// 出来事のたびに割り当てないよう構造体にした。本物の点(WinUI の PointerPoint)は作るときに1回だけ読む。
+/// 出来事のたびに割り当てないよう構造体にした。値は、出来事が起きた時点の値を作るときに1回だけ読む。
+/// <see cref="Handled"/> は、出来事の処理が同期で返るまでの間だけ効く。
 /// </summary>
 public readonly struct PointerInput
 {
-    private readonly WinUI.Input.PointerRoutedEventArgs 元の出来事;
+    private readonly WinUI.UIElement 受けた部品の本物;
+    private readonly EventHandledState 処理済みの札;
 
-    internal PointerInput(WinUI.Input.PointerRoutedEventArgs 元の出来事, WinUI.UIElement 受けた部品の本物)
+    private PointerInput(WinUI.Input.PointerRoutedEventArgs 元の出来事, WinUI.UIElement 受けた部品の本物, EventHandledState 処理済みの札)
     {
-        this.元の出来事 = 元の出来事;
+        this.受けた部品の本物 = 受けた部品の本物;
+        this.処理済みの札 = 処理済みの札;
+        Pointer = 元の出来事.Pointer;
         Microsoft.UI.Input.PointerPoint 点 = 元の出来事.GetCurrentPoint(受けた部品の本物);
         X = new Px(点.Position.X);
         Y = new Px(点.Position.Y);
@@ -23,7 +27,7 @@ public readonly struct PointerInput
         MouseWheelDelta = 点.Properties.MouseWheelDelta;
     }
 
-    internal WinUI.Input.Pointer Pointer => 元の出来事.Pointer;
+    internal WinUI.Input.Pointer Pointer { get; }
 
     /// <summary>部品の左端からの横の位置。</summary>
     public Px X { get; }
@@ -46,18 +50,37 @@ public readonly struct PointerInput
     /// <summary>ホイールの回転の量。奥へ回すと正、手前へ回すと負になる。ホイールの出来事でなければ 0 になる。</summary>
     public int MouseWheelDelta { get; }
 
-    /// <summary>true にすると、この出来事を親の部品へ伝えない。</summary>
+    /// <summary>
+    /// true にすると、この出来事を親の部品へ伝えない。出来事の処理が返るまでに書く。await の後に書いても効かず、Trace の警告を出す。
+    /// </summary>
     public bool Handled
     {
-        get => 元の出来事.Handled;
-        set => 元の出来事.Handled = value;
+        get => 処理済みの札.Handled;
+        set => 処理済みの札.Set(value, nameof(PointerInput));
     }
 
-    /// <summary>ポインターの位置を、<paramref name="relativeTo"/> の左上からの長さで返す。出来事を受けた処理の中で呼ぶ。</summary>
+    /// <summary>
+    /// 出来事が起きたときのポインターの位置を、<paramref name="relativeTo"/> の左上からの長さで返す。<paramref name="relativeTo"/> は、出来事を受けた部品と同じ木に入っている部品にする。
+    /// 出来事を受けた部品の位置から求めるので、出来事の処理が返った後に呼んでも、出来事が起きたときの位置を返す。
+    /// </summary>
     public Point GetPosition(Node relativeTo)
     {
         relativeTo.ThrowIfDestroyed();
-        Windows.Foundation.Point 位置 = 元の出来事.GetCurrentPoint(relativeTo.Element).Position;
+        Windows.Foundation.Point 位置 = 受けた部品の本物.TransformToVisual(relativeTo.Element).TransformPoint(new Windows.Foundation.Point(X.Value, Y.Value));
         return new Point(new Px(位置.X), new Px(位置.Y));
+    }
+
+    // 出来事の処理を呼び、返ったら Handled を引数へ書く。処理が例外を投げても書く。
+    internal static void Dispatch(WinUI.Input.PointerRoutedEventArgs 出来事, WinUI.UIElement 受けた部品の本物, Action<PointerInput> handler)
+    {
+        EventHandledState 札 = new(出来事.Handled);
+        try
+        {
+            handler(new PointerInput(出来事, 受けた部品の本物, 札));
+        }
+        finally
+        {
+            出来事.Handled = 札.Complete();
+        }
     }
 }

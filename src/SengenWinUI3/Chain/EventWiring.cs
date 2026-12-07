@@ -5,11 +5,14 @@ namespace SengenWinUI3;
 // 破棄済みの確認・1回の登録・ハンドラの保護・解除の所有を、部品と浮かぶ部品のすべての出来事の購読で共有する。
 internal static class EventWiring
 {
-    // On〜 の形。同じ名前の2回目の登録を例外にし、解除を持ち主の破棄へ預ける。
+    // On〜 の形。同じ名前の2回目の登録を例外にし、解除を持ち主の破棄へ預ける。印は購読が成功してから付ける(購読が例外を投げても、同じ出来事をもう一度登録できる)。
     internal static T WireEvent<T, TElement, THandler, TValue>(this T owner, string eventName, TElement element, EventBinding<TElement, THandler, TValue> binding, Action<TValue> handler) where T : ILifetimeOwner
     {
-        owner.Lifetime.MarkWiredOnce(eventName);
-        owner.Lifetime.OwnDisposable(破棄の後は呼ばないように購読する(owner.Lifetime, element, binding, handler));
+        Lifetime 寿命 = owner.Lifetime;
+        寿命.ThrowIfWired(eventName);
+        IDisposable 購読 = 破棄の後は呼ばないように購読する(寿命, element, binding, handler);
+        寿命.MarkWired(eventName);
+        寿命.OwnDisposable(購読);
         return owner;
     }
 

@@ -14,8 +14,8 @@ public static class CursorExtensions
     {
         node.ThrowIfDestroyed();
         Microsoft.UI.Input.InputSystemCursor カーソル = Microsoft.UI.Input.InputSystemCursor.Create(shape.ToWinUI());
-        node.OwnDisposable(カーソル);
         カーソルを設定する(node.Element, カーソル);
+        node.OwnReplacing(nameof(Cursor), カーソル); // 新しいカーソルを当てた後に、前のカーソルを解く
         return node;
     }
 

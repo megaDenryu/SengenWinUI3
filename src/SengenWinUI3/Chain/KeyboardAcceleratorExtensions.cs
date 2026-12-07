@@ -27,6 +27,6 @@ public static class KeyboardAcceleratorExtensions
                 本物.KeyboardAccelerators.Add(組み合わせ);
                 return new CallOnDispose(() => 本物.KeyboardAccelerators.Remove(組み合わせ));
             });
-        return node.WireEvent($"{nameof(OnKeyboardAcceleratorInvoked)}:{key}:{modifiers}", 出来事, 引数 => handler(new KeyboardAcceleratorInput(引数)));
+        return node.WireEvent($"{nameof(OnKeyboardAcceleratorInvoked)}:{key}:{modifiers}", 出来事, 引数 => KeyboardAcceleratorInput.Dispatch(引数, handler));
     }
 }

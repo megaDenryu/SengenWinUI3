@@ -7,6 +7,8 @@ internal sealed class NodeFamily
 
     internal IChildOwner? Owner { get; private set; }
 
+    internal bool HasOwner => Owner is not null;
+
     // WinUI の部品は親を1つしか持てない。黙って前の親から外すと、どこで付け替えたかがコードから読めなくなるので例外にする。
     internal void ThrowIfOwned(Node 自分)
     {

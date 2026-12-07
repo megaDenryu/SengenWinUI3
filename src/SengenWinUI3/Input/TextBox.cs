@@ -34,6 +34,9 @@ public sealed class TextBox : Node, IControlNode
             static (本物, 値) => 本物.Text = 値);
         this.WireEventOfOwnElement(本物, 変換の始まりの出来事, () => 変換の途中か = true);
         this.WireEventOfOwnElement(本物, 変換の終わりの出来事, () => 変換の途中か = false);
+        // 注意: 変換の途中でフォーカスを失うか木から外れたとき、変換の終わりの出来事が来る保証が無い。変換はフォーカスを持つ入力欄でしか続かないので、この2つでも false に戻す
+        this.WireEventOfOwnElement<WinUI.FrameworkElement, WinUI.RoutedEventHandler>(本物, NodeEvents.LostFocus, () => 変換の途中か = false);
+        this.WireEventOfOwnElement<WinUI.FrameworkElement, WinUI.RoutedEventHandler>(本物, NodeEvents.Unloaded, () => 変換の途中か = false);
     }
 
     internal override WinUI.FrameworkElement Element => 本物;
@@ -77,7 +80,7 @@ public sealed class TextBox : Node, IControlNode
         return this;
     }
 
-    /// <summary>日本語入力などの変換の途中なら true。変換を確定する Enter や矢印を横取りしないために、キーを処理する前に読む。</summary>
+    /// <summary>日本語入力などの変換の途中なら true。変換を確定する Enter や矢印を横取りしないために、キーを処理する前に読む。フォーカスを失うか木から外れたときは false に戻る。</summary>
     public bool IsComposing
     {
         get

@@ -8,14 +8,13 @@ public sealed class Rectangle : Node
     private readonly WinUI.Shapes.Rectangle 本物 = new();
     private readonly Lazy<ShadowLayer> 光;
 
-    private readonly Lazy<FillColorAnimation> 塗りの色の動き;
     private readonly RectangleFill 塗り;
 
     internal Rectangle()
     {
         塗り = new(本物);
         光 = new(光を作って預ける);
-        塗りの色の動き = new(塗りの色の動きを作って預ける);
+        OwnDisposable(塗り);
     }
 
     internal override WinUI.FrameworkElement Element => 本物;
@@ -47,7 +46,7 @@ public sealed class Rectangle : Node
     public Rectangle BeginFillColorAnimation(TimeSpan duration, ColorKeyFrame[] keyFrames)
     {
         ThrowIfDestroyed();
-        塗り.Animate(塗りの色の動き.Value.Begin(duration, keyFrames));
+        塗り.Animate(duration, keyFrames);
         return this;
     }
 
@@ -55,11 +54,7 @@ public sealed class Rectangle : Node
     public Rectangle StopFillColorAnimation()
     {
         ThrowIfDestroyed();
-        if (塗りの色の動き.IsValueCreated)
-        {
-            塗りの色の動き.Value.Stop();
-            塗り.ReturnToBase();
-        }
+        塗り.Stop();
         return this;
     }
 
@@ -70,13 +65,6 @@ public sealed class Rectangle : Node
         {
             塗り.SetBase(土台);
         }
-    }
-
-    private FillColorAnimation 塗りの色の動きを作って預ける()
-    {
-        FillColorAnimation 動き = new();
-        OwnDisposable(動き);
-        return 動き;
     }
 
     private ShadowLayer 光を作って預ける()

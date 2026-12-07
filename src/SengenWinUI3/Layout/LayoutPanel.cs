@@ -28,27 +28,35 @@ public sealed class LayoutPanel : Node, IHasChildren, IBackgroundTransitionNode
     internal override void ApplyStyle(Style style) => 当て方.Apply(style, 本物, this);
 
     // WinUI の Panel は MeasureOverride と ArrangeOverride を上書きして子の測り方と置き方を決めるので、その2つを NonVirtualizingLayout へ渡す。
-    private sealed class 配置を任せるPanel : WinUI.Controls.Panel
+    // 子への入り口は、呼び出しごとに作って、終わったら閉じる。利用する側が持ち出しても、後の呼び出しの入り口とは別の物であり、閉じたままである。
+    private sealed class 配置を任せるPanel(NonVirtualizingLayout layout) : WinUI.Controls.Panel
     {
-        private readonly NonVirtualizingLayout 配置;
-        private readonly NonVirtualizingLayoutContext 子への入り口;
-
-        internal 配置を任せるPanel(NonVirtualizingLayout layout)
-        {
-            配置 = layout;
-            子への入り口 = new NonVirtualizingLayoutContext(this);
-        }
-
         protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
         {
-            ViewSize 望む大きさ = 配置.Measure(子への入り口, ViewSizeへ変える(availableSize));
-            return new Windows.Foundation.Size(望む大きさ.Width.Value, 望む大きさ.Height.Value);
+            NonVirtualizingLayoutContext 子への入り口 = new(this);
+            try
+            {
+                ViewSize 望む大きさ = layout.Measure(子への入り口, ViewSizeへ変える(availableSize));
+                return new Windows.Foundation.Size(望む大きさ.Width.Value, 望む大きさ.Height.Value);
+            }
+            finally
+            {
+                子への入り口.Close();
+            }
         }
 
         protected override Windows.Foundation.Size ArrangeOverride(Windows.Foundation.Size finalSize)
         {
-            ViewSize 使った大きさ = 配置.Arrange(子への入り口, ViewSizeへ変える(finalSize));
-            return new Windows.Foundation.Size(使った大きさ.Width.Value, 使った大きさ.Height.Value);
+            NonVirtualizingLayoutContext 子への入り口 = new(this);
+            try
+            {
+                ViewSize 使った大きさ = layout.Arrange(子への入り口, ViewSizeへ変える(finalSize));
+                return new Windows.Foundation.Size(使った大きさ.Width.Value, 使った大きさ.Height.Value);
+            }
+            finally
+            {
+                子への入り口.Close();
+            }
         }
 
         private static ViewSize ViewSizeへ変える(Windows.Foundation.Size 大きさ) => new(new Px(大きさ.Width), new Px(大きさ.Height));

@@ -10,6 +10,10 @@ public static class NodeExtensions
     {
         node.ThrowIfDestroyed();
         node.ApplyStyle(style);
+        if (style.Opacity is not null)
+        {
+            PulseExtensions.RestartIfPulsing(node);
+        }
         return node;
     }
 

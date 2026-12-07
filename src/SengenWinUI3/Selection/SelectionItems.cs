@@ -18,6 +18,8 @@ internal sealed class SelectionItems
 
     internal int Count => 項目List.Count;
 
+    internal int IndexOf(Node child) => 項目List.IndexOf(child.Element);
+
     internal void SetSelectedIndex(SelectionIndex selectedIndex)
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(selectedIndex.ToWinUI(), Count);

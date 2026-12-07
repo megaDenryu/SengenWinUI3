@@ -76,9 +76,9 @@ WinUI の型を公開の署名へ出すのは、移行の境目となる NodeHos
 | `ToggleButton` | `ToggleButton(isChecked, content, style)`・`SetIsChecked`・`OnCheckedChanged`・`SetColors(ToggleButtonColors)` |
 | `ToggleSwitch` | `ToggleSwitch(isOn, header, style)`・`SetIsOn`・`OnToggled` |
 | `HyperlinkButton` | `HyperlinkButton(content, style)` または `HyperlinkButton(content, navigateUri, style)`・`SetContent`・`OnClick` |
-| `ListView` | `ListView(children, selectedIndex, style)`・`SetSelectedIndex`・`OnSelectionChanged`。`children` は `Node?[]` で受ける |
-| `ComboBox` | `ComboBox(children, selectedIndex, style)`・`SetSelectedIndex`・`OnSelectionChanged` |
-| `RadioButtons` | `RadioButtons(children, selectedIndex, style)`・`SetSelectedIndex`・`OnSelectionChanged` |
+| `ListView<TValue>` | `ListView(choices, selected, style)`(`choices` は `(値, 部品)` の配列)・`AddChoice`・`InsertChoice`・`DestroyChoices`・`SetSelected(値)`・`ClearSelection`・`OnSelectionChanged(値)` |
+| `ComboBox<TValue>` | `ComboBox(choices, selected, style)`(`choices` は `(値, 部品)` の配列)・`AddChoice`・`InsertChoice`・`DestroyChoices`・`SetSelected(値)`・`ClearSelection`・`OnSelectionChanged(値)` |
+| `RadioButtons<TValue>` | `RadioButtons(choices, selected, style)`(`choices` は `(値, 部品)` の配列)・`AddChoice`・`InsertChoice`・`DestroyChoices`・`SetSelected(値)`・`ClearSelection`・`OnSelectionChanged(値)` |
 | `FontIcon` | `FontIcon(glyph, style)`・`SetGlyph` |
 | `SymbolIcon` | `SymbolIcon(symbol, style)`・`SetSymbol` |
 | `ProgressBar` | `ProgressBar(progress, style)`・`SetProgress` |

@@ -2,10 +2,20 @@ namespace SengenWinUI3;
 
 public static partial class UI
 {
-    /// <summary>未選択の一覧を作る。子は Children で入れ、初期選択はその後で SetSelectedIndex へ渡す。</summary>
-    public static ListView ListView(Style? style = null) => StyleIfGiven(new ListView(), style);
+    /// <summary>未選択の一覧を作る。選択肢は AddChoice で入れ、初期選択はその後で SetSelected へ渡す。値の等しさが決まっていない型(union など)は、valueComparer で比べ方を渡す。</summary>
+    public static ListView<TValue> ListView<TValue>(Style? style = null, IEqualityComparer<TValue>? valueComparer = null) where TValue : notnull => StyleIfGiven(new ListView<TValue>(valueComparer), style);
 
-    /// <summary>項目を入れてから初期選択を設定した一覧を作る。</summary>
-    public static ListView ListView(Node?[] children, SelectionIndex selectedIndex, Style? style = null) =>
-        StyleIfGiven(new ListView().Children(children).SetSelectedIndex(selectedIndex), style);
+    /// <summary>選択肢(値と部品の組)を入れた、未選択の一覧を作る。</summary>
+    public static ListView<TValue> ListView<TValue>((TValue Value, Node Content)[] choices, Style? style = null, IEqualityComparer<TValue>? valueComparer = null) where TValue : notnull =>
+        StyleIfGiven(選択肢を入れる(ListView<TValue>(valueComparer: valueComparer), choices), style);
+
+    /// <summary>選択肢(値と部品の組)を入れてから、初期選択を値で設定した一覧を作る。初期選択の値が選択肢に無いときは、Trace の警告を出して未選択のままにする。</summary>
+    public static ListView<TValue> ListView<TValue>((TValue Value, Node Content)[] choices, TValue selected, Style? style = null, IEqualityComparer<TValue>? valueComparer = null) where TValue : notnull =>
+        StyleIfGiven(選択肢を入れる(ListView<TValue>(valueComparer: valueComparer), choices).SetSelected(selected), style);
+
+    private static ListView<TValue> 選択肢を入れる<TValue>(ListView<TValue> 部品, (TValue Value, Node Content)[] choices) where TValue : notnull
+    {
+        foreach ((TValue 値, Node 中身) in choices) _ = 部品.AddChoice(値, 中身);
+        return 部品;
+    }
 }

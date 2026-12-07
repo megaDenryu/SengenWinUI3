@@ -1,7 +1,7 @@
 namespace SengenWinUI3;
 
-/// <summary>未選択か、0 始まりの選択済みの位置。未選択には <see cref="NoSelection"/> を使う。</summary>
-public union SelectionIndex(NoSelection, SelectedIndex)
+/// <summary>未選択か、0 始まりの選択済みの位置。選ぶ部品の内側だけで使う。</summary>
+internal union SelectionIndex(NoSelection, SelectedIndex)
 {
     internal int ToWinUI() => this switch
     {

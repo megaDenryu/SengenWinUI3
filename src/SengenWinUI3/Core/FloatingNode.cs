@@ -31,6 +31,8 @@ public abstract class FloatingNode : ILifetimeOwner
         集めた例外.ThrowIfAny();
     }
 
+    internal bool IsDestroyed => 寿命.IsDestroyed;
+
     internal void ThrowIfDestroyed() => 寿命.ThrowIfDestroyed();
 
     internal void ThrowIfAttached()

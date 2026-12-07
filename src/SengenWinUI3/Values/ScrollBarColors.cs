@@ -31,7 +31,7 @@ public readonly record struct ScrollBarColors
 
     // 押せない間のつまみの色は、細いつまみ(ScrollBarPanningThumbBackgroundDisabled)と広げたつまみ(ScrollBarThumbFillDisabled)で別の資源から引かれる。ブラシは1つ作り、2つの資源名で共有する。
     private void Set押せない間のつまみの色(WinUI.FrameworkElement 本物) =>
-        LightweightResources.Write(本物, [鍵を作る(LightweightResourceItems.PanningThumbBackground, LightweightResourceStates.Disabled), 鍵を作る(LightweightResourceItems.ThumbFill, LightweightResourceStates.Disabled)], DisabledThumb);
+        LightweightResources.WriteAll(本物, [鍵を作る(LightweightResourceItems.PanningThumbBackground, LightweightResourceStates.Disabled), 鍵を作る(LightweightResourceItems.ThumbFill, LightweightResourceStates.Disabled)], DisabledThumb);
 
     private static LightweightResourceKey 鍵を作る(string 項目, string 状態の末尾) => new(LightweightResourceKind.ScrollBar, 項目, 状態の末尾);
 }

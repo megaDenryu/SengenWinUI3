@@ -45,7 +45,7 @@ internal static class KeyConversion
     ];
 
     private static readonly Dictionary<Key, VirtualKey> キーから本物へ = 表を検査して作る();
-    private static readonly Dictionary<VirtualKey, Key> 本物からキーへ = [.. 対応表.Concat(左右の別名の表).Select(組 => KeyValuePair.Create(組.本物のキー, 組.キー))];
+    private static readonly Dictionary<VirtualKey, Key> 本物からキーへ = 対応表.Concat(左右の別名の表).ToDictionary(組 => 組.本物のキー, 組 => 組.キー);
 
     /// <summary>対応する WinUI のキーを返す。表に無いキー(Key.Other と、表へ足し忘れた値)は null を返す。</summary>
     internal static VirtualKey? ToVirtualKey(this Key キー) => キーから本物へ.TryGetValue(キー, out VirtualKey 本物のキー) ? 本物のキー : null;
@@ -57,7 +57,7 @@ internal static class KeyConversion
 
     private static Dictionary<Key, VirtualKey> 表を検査して作る()
     {
-        Dictionary<Key, VirtualKey> 表 = [.. 対応表.Select(組 => KeyValuePair.Create(組.キー, 組.本物のキー))];
+        Dictionary<Key, VirtualKey> 表 = 対応表.ToDictionary(組 => 組.キー, 組 => 組.本物のキー);
         foreach (Key キー in Enum.GetValues<Key>())
         {
             if (キー != Key.Other && !表.ContainsKey(キー)) System.Diagnostics.Trace.TraceWarning($"Key.{キー} が KeyConversion の表に無い。このキーのショートカットは登録されず、押されても Key.Other になる");

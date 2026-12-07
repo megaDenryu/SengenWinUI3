@@ -30,11 +30,11 @@ internal static class LightweightResources
     }
 
     // 塗りが null の項目は書かない。初めて書くときは既定の色のままになり、書いた後で null を渡しても、前に書いた色は残る。
-    internal static void Write(WinUI.FrameworkElement 本物, LightweightResourceKey 鍵, Brush? 塗り) => Write(本物, [鍵], 塗り);
+    internal static void Write(WinUI.FrameworkElement 本物, LightweightResourceKey 鍵, Brush? 塗り) => WriteAll(本物, [鍵], 塗り);
 
     // 同じ色を、テンプレートが別々に引く複数の資源名へ書く。ブラシは1つ作って共有する。
     // 書いた後に、部品の Resources へ鍵が入ったかを読み直す。入っていなければ Trace の警告にする(例外にしない。色の設定は読み込みや描画のたびに通るので、落とさない)。
-    internal static void Write(WinUI.FrameworkElement 本物, LightweightResourceKey[] 鍵List, Brush? 塗り)
+    internal static void WriteAll(WinUI.FrameworkElement 本物, LightweightResourceKey[] 鍵List, Brush? 塗り)
     {
         if (塗り is not { } 指定の塗り)
         {

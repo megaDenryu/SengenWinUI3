@@ -37,14 +37,6 @@ internal static class LightweightResourceStates
 
 internal readonly record struct LightweightResourceKey(LightweightResourceKind Kind, string Item, string State)
 {
-    internal string Name => $"{KindName}{Item}{State}";
-
-    private string KindName => Kind switch
-    {
-        LightweightResourceKind.Button => "Button",
-        LightweightResourceKind.ToggleButton => "ToggleButton",
-        LightweightResourceKind.TextControl => "TextControl",
-        LightweightResourceKind.ScrollBar => "ScrollBar",
-        LightweightResourceKind.Slider => "Slider",
-    };
+    // 列挙値の名前が、そのまま資源名の頭になる。
+    internal string Name => $"{Kind}{Item}{State}";
 }

@@ -23,5 +23,5 @@ public readonly record struct SliderColors
 
     // ブラシは1つ作り、3つの資源名で共有する。
     private static void 全ての状態へ書く(WinUI.FrameworkElement 本物, string 項目, Brush? 塗り) =>
-        LightweightResources.Write(本物, [.. 状態の末尾List.Select(状態の末尾 => new LightweightResourceKey(LightweightResourceKind.Slider, 項目, 状態の末尾))], 塗り);
+        LightweightResources.WriteAll(本物, [.. 状態の末尾List.Select(状態の末尾 => new LightweightResourceKey(LightweightResourceKind.Slider, 項目, 状態の末尾))], 塗り);
 }

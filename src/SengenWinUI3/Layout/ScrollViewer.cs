@@ -67,6 +67,15 @@ public sealed class ScrollViewer : Node, IControlNode, IContentOwner
         _ = 本物.ChangeView(null, 0, null, true);
     }
 
+    /// <summary>中身の中の部品 <paramref name="child"/> の上端が、見える範囲の上端に来るまでスクロールする。隠していた中身を表示した直後に呼んでよい。中身の外の部品を渡すと例外を投げる。</summary>
+    public void ScrollToChild(Node child)
+    {
+        ThrowIfDestroyed();
+        本物.UpdateLayout(); // 注意: 直前に表示した中身の配置を済ませてから位置を測る
+        var 見える範囲の中の位置 = child.Element.TransformToVisual(本物).TransformPoint(new Windows.Foundation.Point(0, 0));
+        _ = 本物.ChangeView(null, 本物.VerticalOffset + 見える範囲の中の位置.Y, null, true);
+    }
+
     /// <summary>末尾にいる間に中身が伸びたら、末尾へ付いていく。利用者が上へスクロールしている間は付いていかない。2回目は例外を投げる。</summary>
     public ScrollViewer StickToEnd()
     {

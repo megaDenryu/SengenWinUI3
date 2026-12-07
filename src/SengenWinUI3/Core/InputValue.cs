@@ -1,6 +1,8 @@
 namespace SengenWinUI3;
 
-// 通知が Set の後に届く場合も、最後にプログラムが設定した値を通知し直さない。
+// 本物に今ある値として最後に知った値(プログラムが設定した値か、利用者の変更として知らせた値)を持ち、通知が Set の後に届く場合も、知っている値と同じ現在値を通知し直さない。
+// 利用者の変更を知らせたら、その値を知っている値にする。比べる相手を最後に設定した値のままにすると、利用者が最後に設定した値へ戻した変更を知らせられないためである。
+// 注意: 最後に設定した値 には、利用者の変更として知らせた値も入る。
 internal sealed class InputValue<TValue>(TValue initialValue, Action<TValue> setValue)
 {
     private TValue 最後に設定した値 = initialValue;
@@ -20,8 +22,16 @@ internal sealed class InputValue<TValue>(TValue initialValue, Action<TValue> set
         }
     }
 
-    // 古い出来事の引数ではなく、本物から読み直した現在値を渡す。
-    internal bool IsUserChange(TValue currentValue) => !EqualityComparer<TValue>.Default.Equals(最後に設定した値, currentValue);
+    // 古い出来事の引数ではなく、本物から読み直した現在値を渡す。知っている値と違えば利用者の変更とし、その値を知っている値にして true を返す。true を受けた呼び元は必ず知らせる。
+    internal bool IsUserChange(TValue currentValue)
+    {
+        if (EqualityComparer<TValue>.Default.Equals(最後に設定した値, currentValue))
+        {
+            return false;
+        }
+        最後に設定した値 = currentValue;
+        return true;
+    }
 }
 
 // 入力の部品が、本物への設定・InputValue の組み立て・初期値の設定を1文で済ませるための作成口。

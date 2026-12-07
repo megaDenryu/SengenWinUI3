@@ -33,7 +33,7 @@ public sealed class ColorPicker : Node, IControlNode
         return this;
     }
 
-    /// <summary>利用者が選んだ色を知らせる。最後の設定値と等しい現在値は知らせない。2回目の登録は例外を投げる。</summary>
+    /// <summary>利用者が選んだ色を知らせる。最後の設定値か最後に知らせた値と等しい現在値は知らせない。2回目の登録は例外を投げる。</summary>
     public ColorPicker OnColorChanged(Action<Color> handler) =>
         this.WireEvent(nameof(OnColorChanged), 本物, 色の出来事, () => 色を知らせる(handler));
 

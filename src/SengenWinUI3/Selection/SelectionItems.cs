@@ -1,7 +1,7 @@
 namespace SengenWinUI3;
 
 // 項目操作後の選択位置は操作が終わるまで決まらないため、項目操作中だけ同期する通知を抑える。
-// SetSelectedIndex の通知は、時間の印ではなく InputValue の最後の設定値との比較で除く。
+// SetSelectedIndex の通知は、時間の印ではなく InputValue が知っている値(最後の設定値か最後に知らせた値)との比較で除く。
 internal sealed class SelectionItems
 {
     private readonly IList<object> 項目List;

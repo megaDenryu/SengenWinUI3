@@ -33,7 +33,7 @@ public sealed class CalendarDatePicker : Node, IControlNode
         return this;
     }
 
-    /// <summary>利用者が選んだ日を知らせる。最後の設定値と等しい現在値は知らせない。2回目の登録は例外を投げる。</summary>
+    /// <summary>利用者が選んだ日を知らせる。最後の設定値か最後に知らせた値と等しい現在値は知らせない。2回目の登録は例外を投げる。</summary>
     public CalendarDatePicker OnDateChanged(Action<DateSelection> handler) =>
         this.WireEvent(nameof(OnDateChanged), 本物, 日付の出来事, () => 日付を知らせる(handler));
 

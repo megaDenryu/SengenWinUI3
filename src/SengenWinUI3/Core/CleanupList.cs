@@ -1,14 +1,12 @@
 namespace SengenWinUI3;
 
-// 部品か浮かぶ部品の破棄で一緒に解くもの(出来事の購読・一緒に破棄する部品)の List。
+// 部品か浮かぶ部品の破棄で一緒に解くもの(出来事の購読・一緒に破棄する部品)の List。Lifetime だけが持ち、作ったスレッドの確認は Lifetime の入口で済ませる。
 internal sealed class CleanupList
 {
-    private readonly 作ったスレッドの確認 スレッドの確認 = new(nameof(CleanupList));
     private List<IDisposable>? 後片付けの対象List;
 
     internal void Add(IDisposable 後片付けの対象)
     {
-        スレッドの確認.今のスレッドを確かめる();
         (後片付けの対象List ??= []).Add(後片付けの対象);
     }
 
@@ -23,7 +21,6 @@ internal sealed class CleanupList
 
     internal void DisposeAll(CollectedExceptions 集めた例外)
     {
-        スレッドの確認.今のスレッドを確かめる();
         List<IDisposable>? 解く対象List = 後片付けの対象List;
         後片付けの対象List = null;
         foreach (IDisposable 後片付けの対象 in 解く対象List ?? [])

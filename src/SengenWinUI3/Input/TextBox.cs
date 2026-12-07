@@ -50,7 +50,7 @@ public sealed class TextBox : Node, IControlNode
         return this;
     }
 
-    /// <summary>今の文字を返す。<see cref="OnTextChanged"/> は最後の <see cref="SetText"/> の値へ戻した変更を通知しないので、今の文字が要るときはこのプロパティで読む。</summary>
+    /// <summary>今の文字を返す。<see cref="OnTextChanged"/> の外で今の文字が要るときは、写しを持たずこのプロパティで読む。</summary>
     public string Text
     {
         get
@@ -99,7 +99,7 @@ public sealed class TextBox : Node, IControlNode
         return this;
     }
 
-    /// <summary>利用者の変更を通知する。最後の設定値へ戻した場合は通知しない。2回目の登録は例外になる。</summary>
+    /// <summary>利用者の変更を通知する。最後の設定値へ戻した変更も通知する。2回目の登録は例外になる。</summary>
     public TextBox OnTextChanged(Action<string> handler) =>
         this.WireEvent(nameof(OnTextChanged), 本物, 変更の出来事, () => 利用者の変更を知らせる(handler));
 

@@ -40,7 +40,7 @@ public sealed class PasswordBox : Node, IControlNode
         return this;
     }
 
-    /// <summary>利用者の変更を通知する。最後の設定値へ戻した場合は通知しない。2回目の登録は例外になる。</summary>
+    /// <summary>利用者の変更を通知する。最後の設定値へ戻した変更も通知する。2回目の登録は例外になる。</summary>
     public PasswordBox OnPasswordChanged(Action<string> handler) =>
         this.WireEvent(nameof(OnPasswordChanged), 本物, 変更の出来事, () => 利用者の変更を知らせる(handler));
 

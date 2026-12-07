@@ -1,9 +1,8 @@
 namespace SengenWinUI3;
 
-// 部品の親と子の台帳。破棄でたどる経路は、この子List だけである。
+// 部品の親と子の台帳。破棄でたどる経路は、この子List だけである。作ったスレッドの確認は持たない。子List を触る操作は、どれも部品の Lifetime の確かめ(ThrowIfDestroyed か Destroy)を同じ操作の中で通る。
 internal sealed class NodeFamily
 {
-    private readonly 作ったスレッドの確認 スレッドの確認 = new(nameof(NodeFamily));
     private List<Node>? 子List;
 
     internal IChildOwner? Owner { get; private set; }
@@ -33,21 +32,12 @@ internal sealed class NodeFamily
         持ち主?.ReleaseChild(自分);
     }
 
-    internal void AddChild(Node 子)
-    {
-        スレッドの確認.今のスレッドを確かめる();
-        (子List ??= []).Add(子);
-    }
+    internal void AddChild(Node 子) => (子List ??= []).Add(子);
 
-    internal void RemoveChild(Node 子)
-    {
-        スレッドの確認.今のスレッドを確かめる();
-        _ = 子List?.Remove(子);
-    }
+    internal void RemoveChild(Node 子) => _ = 子List?.Remove(子);
 
     internal List<Node>? TakeChildren()
     {
-        スレッドの確認.今のスレッドを確かめる();
         List<Node>? 持っていた子List = 子List;
         子List = null;
         return 持っていた子List;

@@ -5,7 +5,7 @@ namespace SengenWinUI3;
 /// <summary>基準の XamlRoot に確認の画面を出し、閉じた結果を返す。</summary>
 public sealed class ContentDialog : FloatingNode
 {
-    // WinUI は、同じ XamlRoot に同時に開ける ContentDialog を1つに限り、2つ目の ShowAsync は例外になる。出している画面を XamlRoot ごとに覚え、重なる呼び出しは出さずに結果で返す。
+    // WinUI は、同じ XamlRoot に同時に開ける ContentDialog を1つに限り、2つ目の ShowAsync は例外になる。出している画面を XamlRoot ごとに覚え、重なる呼び出しは出さずに結果で返す。この表を static に持つのは、状態の持ち主が個々の ContentDialog でなく XamlRoot だからである。弱い参照の表にして、表の項目の寿命を XamlRoot に付ける(`WindowExtensions` の Window ごとの表と同じ形)。
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<WinUI.XamlRoot, ContentDialog> 出している画面 = new();
 
     private readonly WinUI.Controls.ContentDialog 本物 = new();

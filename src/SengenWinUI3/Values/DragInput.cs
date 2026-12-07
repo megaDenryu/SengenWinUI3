@@ -12,9 +12,6 @@ public readonly struct DragInput
     /// <summary>ドラッグされているデータに、ファイルかフォルダ(WinUI の StorageItems)が入っているか。</summary>
     public bool ContainsStorageItems => 元の出来事.DataView.Contains(Windows.ApplicationModel.DataTransfer.StandardDataFormats.StorageItems);
 
-    /// <summary>ドロップを受ける操作を決める。<see cref="DataPackageOperation.None"/> のままだと、ドロップを受けられない。</summary>
-    public void SetAcceptedOperation(DataPackageOperation operation) => 元の出来事.AcceptedOperation = operation.ToWinUI();
-
     /// <summary>ドロップされたデータを非同期に読み終えるまで、ドラッグの元に待たせる札を返す。読み終えたら <see cref="DragOperationDeferral.Complete"/> を呼ぶ。</summary>
     public DragOperationDeferral GetDeferral() => new(元の出来事.GetDeferral());
 

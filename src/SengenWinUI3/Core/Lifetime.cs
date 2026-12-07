@@ -5,12 +5,14 @@ internal sealed class Lifetime(string 持ち主の型の名前)
 {
     private readonly CleanupList 後片付けList = new();
     private readonly EventWiringMarks 配線済みの出来事 = new();
+    private readonly 作ったスレッドの確認 スレッドの確認 = new(持ち主の型の名前);
     private Dictionary<string, IDisposable>? 置き換えられる資源の札Map;
 
     internal bool IsDestroyed { get; private set; }
 
     internal void ThrowIfDestroyed()
     {
+        スレッドの確認.今のスレッドを確かめる();
         if (IsDestroyed)
         {
             throw new InvalidOperationException($"{持ち主の型の名前} は破棄した後に操作された");
@@ -57,6 +59,7 @@ internal sealed class Lifetime(string 持ち主の型の名前)
     // 注意: 破棄の印を付けてから後片付けを解く。後片付けの中から持ち主の Destroy が再び呼ばれても、2回目として何もしないためである。
     internal void Destroy(CollectedExceptions 集めた例外)
     {
+        スレッドの確認.今のスレッドを確かめる();
         IsDestroyed = true;
         後片付けList.DisposeAll(集めた例外);
     }

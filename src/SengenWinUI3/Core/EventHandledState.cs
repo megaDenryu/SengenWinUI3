@@ -2,12 +2,29 @@ namespace SengenWinUI3;
 
 // 出来事の引数の Handled を書ける間を、出来事の処理が呼び出し元へ返るまでに限る札。出来事1回につき1つ作る。
 // WinUI は、処理が返った後(await の後など)に Handled を書いても無視し、子の既定の処理を起こす。無視されたと分かるよう、返った後に書かれたら Trace の警告を出す。
-internal sealed class EventHandledState(bool 最初の値)
+// 札は Lend だけが作り、処理が返ったら(例外でも)最終的な値を書き戻す先へ渡して閉じる。呼び手が閉じ忘れる道は無い。
+internal sealed class EventHandledState
 {
-    private bool 処理済みか = 最初の値;
+    private bool 処理済みか;
     private bool 処理が返ったか;
 
+    private EventHandledState(bool 最初の値) => 処理済みか = 最初の値;
+
     internal bool Handled => 処理済みか;
+
+    // 札を作って処理へ貸し、処理が返ったら、処理が例外を投げても、最終的な値を返ったら書く先へ渡す。以後の Set は警告になる。
+    internal static void Lend(bool 最初の値, Action<bool> 返ったら書く, Action<EventHandledState> 処理を呼ぶ)
+    {
+        EventHandledState 札 = new(最初の値);
+        try
+        {
+            処理を呼ぶ(札);
+        }
+        finally
+        {
+            返ったら書く(札.Complete());
+        }
+    }
 
     internal void Set(bool 値, string 入力の型の名前)
     {
@@ -19,8 +36,7 @@ internal sealed class EventHandledState(bool 最初の値)
         処理済みか = 値;
     }
 
-    // 処理が返った後に呼び、最終的な値を返す。呼び出し元が引数の Handled へ書き、以後の Set は警告になる。
-    internal bool Complete()
+    private bool Complete()
     {
         処理が返ったか = true;
         return 処理済みか;

@@ -21,14 +21,6 @@ public readonly struct KeyboardAcceleratorInput
     // 出来事の処理を呼び、返ったら Handled を引数へ書く。処理が例外を投げても書く。
     internal static void Dispatch(WinUI.Input.KeyboardAcceleratorInvokedEventArgs 出来事, Action<KeyboardAcceleratorInput> handler)
     {
-        EventHandledState 札 = new(出来事.Handled);
-        try
-        {
-            handler(new KeyboardAcceleratorInput(札));
-        }
-        finally
-        {
-            出来事.Handled = 札.Complete();
-        }
+        EventHandledState.Lend(出来事.Handled, 値 => 出来事.Handled = 値, 札 => handler(new KeyboardAcceleratorInput(札)));
     }
 }

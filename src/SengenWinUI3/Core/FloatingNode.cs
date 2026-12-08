@@ -26,7 +26,7 @@ public abstract class FloatingNode : ILifetimeOwner
         集めた例外.Run(付けた先 switch
         {
             付けていない => 何もしない,
-            付けてある 付けた状態 => 付けた状態.付けた先から外す,
+            付けてある 付けた状態 => 付けた状態.外すとき呼ぶ,
         });
         集めた例外.Run(OnDestroying);
         foreach (FloatingContent 中身置き場 in 中身置き場List)
@@ -57,16 +57,12 @@ public abstract class FloatingNode : ILifetimeOwner
         }
     }
 
-    // 付けた先の部品の破棄で一緒に破棄する。自分だけを破棄したときは、外すとき呼ぶ処理を呼んでから付けた先の後片付けList から外れる。
+    // 付けた先の部品の破棄で一緒に破棄する。自分だけを破棄したときは、付けた先の後片付けList から外れる札を寿命が解き(Own で預けた部品と同じ札の持ち方)、続けて外すとき呼ぶ処理を呼ぶ。
     internal void AttachTo(Node anchor, Action 外すとき呼ぶ)
     {
         ThrowIfAttached();
-        IDisposable 付けた先での後片付け = anchor.OwnRemovable(new CallOnDispose(Destroy));
-        付けた先 = new 付けてある(anchor, () =>
-        {
-            外すとき呼ぶ();
-            付けた先での後片付け.Dispose();
-        });
+        寿命.預け先の札を持つ(anchor.OwnRemovable(new CallOnDispose(Destroy)));
+        付けた先 = new 付けてある(anchor, 外すとき呼ぶ);
     }
 
     // 開くたびに基準を受ける部品(Popup・ContentDialog)が呼ぶ。初回は基準へ付け、同じ基準なら何もせず、別の基準なら例外を投げる。
@@ -91,6 +87,6 @@ public abstract class FloatingNode : ILifetimeOwner
     Lifetime ILifetimeOwner.Lifetime => 寿命;
 
     private sealed record 付けていない;
-    private sealed record 付けてある(Node 基準, Action 付けた先から外す);
+    private sealed record 付けてある(Node 基準, Action 外すとき呼ぶ);
     private union 付けた先の状態(付けていない, 付けてある);
 }

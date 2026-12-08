@@ -47,6 +47,9 @@ public abstract class Node : IChildOwner, ILifetimeOwner
     // 今、親(別の部品の子)になっているか。Own(Node) が、別の画面の木に入っている部品を預からないために読む。
     internal bool HasParent => 親子関係.HasOwner;
 
+    // 今の親の部品。親が無いか、親が部品でない持ち主(ウインドウ・NodeHost・浮かぶ部品の中身)なら null。添付プロパティの確認が読む。
+    internal Node? ParentNode => 親子関係.Owner is Node 親 ? 親 : null;
+
     // 種類ごとの見た目の当て方。既定は、どの項目も持たない部品として、null でない項目があれば例外を投げる。
     internal virtual void ApplyStyle(Style style) => style.ThrowIfUnsupported(StyleItems.None, this);
 
@@ -65,16 +68,15 @@ public abstract class Node : IChildOwner, ILifetimeOwner
         親子関係.SetOwner(owner);
     }
 
-    // 本物のどこへ入れた子も、これで登録する。
+    // 本物のどこへ入れた子も、これで登録する。入れた後に、子の Grid と Canvas の位置が親に効くかを確かめる。
     internal void AdoptChild(Node child, Action 本物へ入れる)
     {
-        ThrowIfDestroyed();
-        child.BecomeChildOf(this, 本物へ入れる);
-        親子関係.AddChild(child);
+        登録する(child, 本物へ入れる);
+        AttachedPlacementCheck.WarnIfIgnored(this, child);
     }
 
-    // 本物は別の仕組み(親の本物そのもの・ItemsRepeater・見せるときに入れる入れ物)が入れる子を、登録だけする。
-    internal void AdoptChildPlacedElsewhere(Node child) => AdoptChild(child, static () => { });
+    // 本物は別の仕組み(親の本物そのもの・ItemsRepeater・見せるときに入れる入れ物)が入れる子を、登録だけする。本物の親はこの部品でないので、位置は確かめない。
+    internal void AdoptChildPlacedElsewhere(Node child) => 登録する(child, static () => { });
 
     // 子孫の本物は1つずつ外さない。子を全部破棄した後に、子の破棄が例外を投げても、本物の子をまとめて外す。
     internal void DestroyAllChildren(Action 本物の子をまとめて外す)
@@ -117,6 +119,13 @@ public abstract class Node : IChildOwner, ILifetimeOwner
         {
             throw new InvalidOperationException($"{GetType().Name} は外せる子を持たない");
         }
+    }
+
+    private void 登録する(Node child, Action 本物へ入れる)
+    {
+        ThrowIfDestroyed();
+        child.BecomeChildOf(this, 本物へ入れる);
+        親子関係.AddChild(child);
     }
 
     private void 内側を破棄する(CollectedExceptions 集めた例外)

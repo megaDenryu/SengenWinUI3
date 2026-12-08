@@ -1,9 +1,8 @@
 namespace SengenWinUI3;
 
-/// <summary>押されたキー。名前は WinUI の VirtualKey にそろえる。ここに無いキーは <see cref="Other"/> になる。</summary>
+/// <summary>押されたキーと、ショートカットに使うキー。名前は WinUI の VirtualKey にそろえる。ここに無いキーが押されたときは、<see cref="KeyInput.Key"/> が null になる。</summary>
 public enum Key
 {
-    Other,
     A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z,
     Number0, Number1, Number2, Number3, Number4, Number5, Number6, Number7, Number8, Number9,
     NumberPad0, NumberPad1, NumberPad2, NumberPad3, NumberPad4, NumberPad5, NumberPad6, NumberPad7, NumberPad8, NumberPad9,

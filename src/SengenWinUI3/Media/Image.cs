@@ -61,16 +61,9 @@ public sealed class Image : Node
         },
     };
 
+    // 幅・高さ・バイト列の長さが合うことは、BgraPixels が作るときに確かめてある。
     private void Set画素(BgraPixels pixels)
     {
-        if (pixels.Width <= 0 || pixels.Height <= 0)
-        {
-            throw new ArgumentException($"画素の幅 {pixels.Width} と高さ {pixels.Height} は1以上でなければならない", nameof(pixels));
-        }
-        if (pixels.PremultipliedBytes.Length != checked(pixels.Width * pixels.Height * 4))
-        {
-            throw new ArgumentException($"画素のバイト列の長さ {pixels.PremultipliedBytes.Length} が、幅 {pixels.Width} × 高さ {pixels.Height} × 4 と合わない", nameof(pixels));
-        }
         WinUI.Media.Imaging.WriteableBitmap 絵 = new(pixels.Width, pixels.Height);
         using (Stream 書き込み先 = 絵.PixelBuffer.AsStream())
         {

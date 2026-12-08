@@ -7,12 +7,12 @@ public static class KeyboardAcceleratorExtensions
 {
     /// <summary>
     /// <paramref name="key"/> と <paramref name="modifiers"/> の組み合わせが押されたときに処理を呼ぶ。部品の破棄で登録を解く。
-    /// 同じ部品の同じ組み合わせへの2回目の登録は例外になる。対応する WinUI のキーが無い <paramref name="key"/>(<see cref="Key.Other"/> など)は、Trace の警告を出して登録しない。
+    /// 同じ部品の同じ組み合わせへの2回目の登録は例外になる。<see cref="Key"/> は、押されたキーが一覧に無い場合を値に持たないので、ショートカットに使えないキーは型の上で渡せない。
     /// </summary>
     public static T OnKeyboardAcceleratorInvoked<T>(this T node, Key key, VirtualKeyModifiers modifiers, Action<KeyboardAcceleratorInput> handler) where T : Node
     {
         node.ThrowIfDestroyed();
-        if (key.ToVirtualKey() is not Windows.System.VirtualKey 本物のキー)
+        if (key.ToVirtualKey() is not Windows.System.VirtualKey 本物のキー) // KeyConversion の表へ足し忘れた値だけが来る。表の足し忘れは、表を作るときにも警告する
         {
             System.Diagnostics.Trace.TraceWarning($"キー {key} に対応する WinUI のキーが無いので、ショートカットを登録しない");
             return node;

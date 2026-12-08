@@ -24,8 +24,8 @@ public readonly struct KeyInput
         IsMenuKeyDown = 元の出来事.KeyStatus.IsMenuKeyDown;
     }
 
-    /// <summary>押されたキー。</summary>
-    public Key Key { get; }
+    /// <summary>押されたキー。<see cref="SengenWinUI3.Key"/> に無いキーなら null。</summary>
+    public Key? Key { get; }
 
     /// <summary>Shift キーが押されたままか。</summary>
     public bool IsShiftKeyDown { get; }

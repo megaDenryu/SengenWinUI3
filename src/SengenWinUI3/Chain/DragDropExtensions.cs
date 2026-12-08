@@ -1,27 +1,24 @@
-using WinUI = Microsoft.UI.Xaml;
-
 namespace SengenWinUI3;
 
-/// <summary>ドラッグ&ドロップでデータを受けるチェーン。どれも受けた部品をそのままの型で返す。</summary>
+/// <summary>ドラッグ&ドロップでデータを受けるチェーン。受けた部品をそのままの型で返す。</summary>
 public static class DragDropExtensions
 {
-    /// <summary>部品にデータをドロップできるかを決める。ドロップを受けるには、true にしたうえで <see cref="OnDragOver{T}"/> が操作を返す。</summary>
-    public static T AllowDrop<T>(this T node, bool allowDrop) where T : Node
+    private const string 重なった出来事の名前 = nameof(OnDrop) + ":DragOver";
+
+    // WinUI がドロップを届けるのは、AllowDrop が true で、DragOver の処理が None 以外の操作を返し、Drop を購読しているときだけである。
+    // 1つ欠けても WinUI は例外を出さず黙って何も起こさないので、3つをこの1つの入口でまとめて設定し、別々に設定する口を持たない。
+
+    /// <summary>
+    /// 部品がドロップを受けるようにする。ドラッグされているデータが部品の上にあるあいだ <paramref name="onDragOver"/> を呼び、それが返した操作だけをドロップできる(受け入れない場合は <see cref="DataPackageOperation.None"/> を返す)。
+    /// 操作は処理が返った時点で WinUI へ渡すので、返した後に決める口は無い。ドロップされたら <paramref name="onDrop"/> を呼ぶ。同じ部品への2回目の登録は例外になる。
+    /// </summary>
+    public static T OnDrop<T>(this T node, Func<DragOverInput, DataPackageOperation> onDragOver, Action<DragInput> onDrop) where T : Node
     {
         node.ThrowIfDestroyed();
-        WinUI.FrameworkElement 本物 = node.Element;
-        if (本物.AllowDrop != allowDrop)
-        {
-            本物.AllowDrop = allowDrop;
-        }
+        node.ThrowIfWired(nameof(OnDrop)); // 注意: 重なった出来事だけを登録したまま、ドロップの登録で例外にならないよう、先に両方を確かめる
+        _ = node.WireEvent(重なった出来事の名前, NodeDragEvents.DragOver, 出来事 => 出来事.AcceptedOperation = onDragOver(new DragOverInput(出来事)).ToWinUI());
+        _ = node.WireEvent(nameof(OnDrop), NodeDragEvents.Drop, 出来事 => onDrop(new DragInput(出来事)));
+        node.Element.AllowDrop = true;
         return node;
     }
-
-    /// <summary>ドラッグされているデータが部品の上にあるあいだ、処理を呼ぶ。処理が返した操作だけが、ドロップできる。処理が返した時点で WinUI へ渡すので、返した後に操作を決める口は無い。受け入れない場合は <see cref="DataPackageOperation.None"/> を返す。</summary>
-    public static T OnDragOver<T>(this T node, Func<DragInput, DataPackageOperation> handler) where T : Node =>
-        node.WireEvent(nameof(OnDragOver), NodeDragEvents.DragOver, 出来事 => 出来事.AcceptedOperation = handler(new DragInput(出来事)).ToWinUI());
-
-    /// <summary>データが部品の上にドロップされたときに処理を呼ぶ。ドロップを受ける操作を <see cref="OnDragOver{T}"/> が返してあるときだけ届く。</summary>
-    public static T OnDrop<T>(this T node, Action<DragInput> handler) where T : Node =>
-        node.WireEvent(nameof(OnDrop), NodeDragEvents.Drop, 出来事 => handler(new DragInput(出来事)));
 }

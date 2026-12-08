@@ -66,8 +66,8 @@ public readonly struct PointerInput
     public Point GetPosition(Node relativeTo)
     {
         relativeTo.ThrowIfDestroyed();
-        Windows.Foundation.Point 位置 = 受けた部品の本物.TransformToVisual(relativeTo.Element).TransformPoint(位置.ToWinUI());
-        return Point.FromWinUI(位置);
+        Windows.Foundation.Point 写した位置 = 受けた部品の本物.TransformToVisual(relativeTo.Element).TransformPoint(位置.ToWinUI());
+        return Point.FromWinUI(写した位置);
     }
 
     // 出来事の処理を呼び、返ったら Handled を引数へ書く。処理が例外を投げても書く。

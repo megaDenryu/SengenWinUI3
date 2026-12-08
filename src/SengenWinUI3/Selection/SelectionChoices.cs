@@ -16,7 +16,9 @@ internal sealed class SelectionChoices<TValue> : IChildPlacement where TValue : 
         値の比べ方 = valueComparer ?? EqualityComparer<TValue>.Default;
     }
 
-    internal void Insert(int index, TValue value, Node content)
+    internal ChildInsertion ToInsertion(int index, TValue value, Node content) => new(this, () => 値と位置へ入れる(index, value, content));
+
+    private void 値と位置へ入れる(int index, TValue value, Node content)
     {
         if (値List.Contains(value, 値の比べ方)) System.Diagnostics.Trace.TraceWarning($"選択肢の値 {value} がすでにある。値で選択を設定すると、先に入れた選択肢が選ばれる");
         位置の側.Insert(index, content);

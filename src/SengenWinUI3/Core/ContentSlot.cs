@@ -11,10 +11,12 @@ internal sealed class ContentSlot(IChildOwner 持ち主, Action<WinUI.UIElement?
     internal void SetContent(Node content)
     {
         Node? 前の中身 = 中身;
-        持ち主.AdoptChild(content, this, () => 本物へ置く(content.Element));
+        持ち主.AdoptChild(content, ToInsertion(content));
         中身 = content;
         前の中身?.Destroy(); // 前の中身はもう今の中身でないので、持ち主の本物は空にしない
     }
+
+    private ChildInsertion ToInsertion(Node content) => new(this, () => 本物へ置く(content.Element));
 
     // 子が離れるとき、持ち主の覚えを捨てた後に呼ばれる。今の中身のときだけ、本物から外す。
     public void RemoveElement(Node child)

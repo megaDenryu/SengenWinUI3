@@ -65,7 +65,7 @@ internal sealed class WindowHost : IChildOwner
         }
     }
 
-    void IChildOwner.AdoptChild(Node child, IChildPlacement placement, Action 本物へ入れる) => child.BecomeChildOf(this, placement, 本物へ入れる);
+    void IChildOwner.AdoptChild(Node child, ChildInsertion 入れ方) => child.BecomeChildOf(this, 入れ方);
 
     private void 閉じたら後片付けをする(object sender, WinUI.WindowEventArgs 出来事)
     {

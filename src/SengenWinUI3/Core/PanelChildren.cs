@@ -7,7 +7,7 @@ internal sealed class PanelChildren(WinUI.Controls.UIElementCollection 本物の
 {
     internal int Count => 本物の子.Count;
 
-    internal void Insert(int index, Node child) => 本物の子.Insert(index, child.Element);
+    internal ChildInsertion ToInsertion(int index, Node child) => new(this, () => 本物の子.Insert(index, child.Element));
 
     internal void Clear() => 本物の子.Clear();
 

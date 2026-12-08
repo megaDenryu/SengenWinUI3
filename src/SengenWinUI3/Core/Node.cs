@@ -57,23 +57,23 @@ public abstract class Node : IChildOwner, ILifetimeOwner
     internal virtual void OnDestroying() { }
 
     // 自分の本物を持ち主の本物へ入れてから、持ち主と置き場を覚える。入れるのに失敗したら覚えない。
-    internal void BecomeChildOf(IChildOwner owner, IChildPlacement placement, Action 本物へ入れる)
+    internal void BecomeChildOf(IChildOwner owner, ChildInsertion 入れ方)
     {
         ThrowIfDestroyed();
         親子関係.ThrowIfOwned(this);
-        本物へ入れる();
-        親子関係.SetOwner(owner, placement);
+        入れ方.InsertElement();
+        親子関係.SetOwner(owner, 入れ方.Placement);
     }
 
     // 本物のどこへ入れた子も、これで登録する。子を入れた置き場を渡す。入れた後に、子の Grid と Canvas の位置が親に効くかを確かめる。
-    internal void AdoptChild(Node child, IChildPlacement placement, Action 本物へ入れる)
+    internal void AdoptChild(Node child, ChildInsertion 入れ方)
     {
-        登録する(child, placement, 本物へ入れる);
+        登録する(child, 入れ方);
         AttachedPlacementCheck.WarnIfIgnored(this, child);
     }
 
     // 本物は別の仕組み(親の本物そのもの・ItemsRepeater)が入れる子を、登録だけする。本物の親はこの部品でないので、位置は確かめない。
-    internal void AdoptChildPlacedElsewhere(Node child, IChildPlacement placement) => 登録する(child, placement, static () => { });
+    internal void AdoptChildPlacedElsewhere(Node child, IChildPlacement placement) => 登録する(child, ChildInsertion.FromPlacedElsewhere(placement));
 
     // 子孫の本物は1つずつ外さない。子を全部破棄した後に、子の破棄が例外を投げても、本物の子をまとめて外す。
     internal void DestroyAllChildren(Action 本物の子をまとめて外す)
@@ -91,14 +91,14 @@ public abstract class Node : IChildOwner, ILifetimeOwner
 
     Lifetime ILifetimeOwner.Lifetime => 寿命;
 
-    void IChildOwner.AdoptChild(Node child, IChildPlacement placement, Action 本物へ入れる) => AdoptChild(child, placement, 本物へ入れる);
+    void IChildOwner.AdoptChild(Node child, ChildInsertion 入れ方) => AdoptChild(child, 入れ方);
 
     void IChildOwner.ForgetChild(Node child) => 親子関係.RemoveChild(child);
 
-    private void 登録する(Node child, IChildPlacement placement, Action 本物へ入れる)
+    private void 登録する(Node child, ChildInsertion 入れ方)
     {
         ThrowIfDestroyed();
-        child.BecomeChildOf(this, placement, 本物へ入れる);
+        child.BecomeChildOf(this, 入れ方);
         親子関係.AddChild(child);
     }
 

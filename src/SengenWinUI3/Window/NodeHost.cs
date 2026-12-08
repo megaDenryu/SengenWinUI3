@@ -35,10 +35,10 @@ public sealed class NodeHost : IChildOwner
         根置き場.DestroyContent();
     }
 
-    void IChildOwner.AdoptChild(Node child, IChildPlacement placement, Action 本物へ入れる)
+    void IChildOwner.AdoptChild(Node child, ChildInsertion 入れ方)
     {
         破棄済みなら例外を投げる();
-        child.BecomeChildOf(this, placement, 本物へ入れる);
+        child.BecomeChildOf(this, 入れ方);
     }
 
     private void 破棄済みなら例外を投げる()

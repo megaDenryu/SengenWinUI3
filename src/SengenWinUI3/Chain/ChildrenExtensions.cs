@@ -37,7 +37,7 @@ public static class ChildrenExtensions
         parent.ThrowIfDestroyed();
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, parent.ChildElements.Count);
-        parent.AdoptChild(child, parent.ChildElements, () => parent.ChildElements.Insert(index, child));
+        parent.AdoptChild(child, parent.ChildElements.ToInsertion(index, child));
         return parent;
     }
 

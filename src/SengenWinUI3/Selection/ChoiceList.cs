@@ -34,7 +34,7 @@ internal sealed class ChoiceList<TValue> where TValue : notnull
         持ち主.ThrowIfDestroyed();
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, 選択肢.Count);
-        持ち主.AdoptChild(content, 選択肢, () => 選択肢.Insert(index, value, content));
+        持ち主.AdoptChild(content, 選択肢.ToInsertion(index, value, content));
     }
 
     internal void DestroyAll() => 持ち主.DestroyAllChildren(選択肢.Clear);

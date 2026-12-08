@@ -22,9 +22,9 @@ internal sealed class FloatingContent : IChildOwner
     // 持ち主の浮かぶ部品の Destroy だけが呼ぶ。
     internal void DestroyContent() => 中身置き場.DestroyContent();
 
-    void IChildOwner.AdoptChild(Node child, IChildPlacement placement, Action 本物へ入れる)
+    void IChildOwner.AdoptChild(Node child, ChildInsertion 入れ方)
     {
         浮かぶ部品.ThrowIfDestroyed();
-        child.BecomeChildOf(this, placement, 本物へ入れる);
+        child.BecomeChildOf(this, 入れ方);
     }
 }

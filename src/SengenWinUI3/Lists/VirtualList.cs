@@ -21,7 +21,7 @@ public sealed class VirtualList<TItem, TRow> : Node where TRow : Component, IRec
 
     internal VirtualList(Func<TRow> createRow)
     {
-        行の置き場 = new($"{GetType().Name} の行は一覧が持つ。行だけを Detach か Destroy できない"); // 行は作ってから一覧の破棄まで一覧の子であり、行だけを外す方法は無い
+        行の置き場 = FixedPlacement.FromVirtualListRow(this); // 行は作ってから一覧の破棄まで一覧の子であり、行だけを外す方法は無い
         行の貯め = new(createRow, 行を一覧の子として登録する); // 行の本物は、ItemsRepeater が自分の子へ入れる
         本物.Layout = new WinUI.Controls.StackLayout();
         本物.ItemTemplate = new RowElementFactory(項目を見せる行を用意する, 行を待ちへ入れる);

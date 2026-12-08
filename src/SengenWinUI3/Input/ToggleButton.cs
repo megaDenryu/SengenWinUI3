@@ -22,9 +22,8 @@ public sealed class ToggleButton : Node, IControlNode, IBackgroundTransitionNode
         押し込まれているか = InputValue.Create(本物, isChecked,
             static (本物, 値) => (本物.IsChecked == true).Equals(値),
             static (本物, 値) => 本物.IsChecked = 値);
-        背景の遷移 = new(本物);
+        背景の遷移 = ButtonBackgroundTransition.WireTo(this, 本物);
         状態ごとの色の書き先 = LightweightResourceTarget.FromRefreshAfterLoad(本物, LightweightResourceKind.ToggleButton);
-        this.WireEventOfOwnElement<WinUI.FrameworkElement, WinUI.RoutedEventHandler>(本物, NodeEvents.Loaded, 背景の遷移.ApplyOnLoaded);
     }
 
     internal override WinUI.FrameworkElement Element => 本物;

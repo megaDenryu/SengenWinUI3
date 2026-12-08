@@ -20,9 +20,15 @@ public sealed class ScrollViewer : Node, IControlNode, IContentOwner
             return new CallOnDispose(() => 本物.UnregisterPropertyChangedCallback(WinUI.Controls.ScrollViewer.ExtentHeightProperty, 札));
         });
 
+    private static readonly EventBinding<WinUI.Controls.ScrollViewer, EventHandler<object>, EventArgs> 配置が済んだ出来事 = new(
+        static (本物, 出来事を渡す) => (送信元, 出来事) => 出来事を渡す(EventArgs.Empty),
+        static (本物, ハンドラ) => 本物.LayoutUpdated += ハンドラ,
+        static (本物, ハンドラ) => 本物.LayoutUpdated -= ハンドラ);
+
     private readonly WinUI.Controls.ScrollViewer 本物 = new();
     private readonly ContentSlot 中身置き場;
     private bool 末尾にいるか = true;
+    private IDisposable? 配置の後に末尾へ送る購読; // 次の配置が済むのを待っている間だけ持つ
 
     internal ScrollViewer(Node content)
     {
@@ -51,12 +57,20 @@ public sealed class ScrollViewer : Node, IControlNode, IContentOwner
         return this;
     }
 
-    /// <summary>末尾(一番下)までスクロールする。</summary>
+    /// <summary>末尾(一番下)までスクロールする。配置をその場でやり直してから動かす。中身を足すたびに呼ぶ欄では <see cref="ScrollToEndAfterLayout"/> を使う。</summary>
     public void ScrollToEnd()
     {
         ThrowIfDestroyed();
         本物.UpdateLayout(); // 注意: 直前に足した中身の高さを、スクロールできる量に入れてから動かす
         _ = 本物.ChangeView(null, 本物.ScrollableHeight, null, true);
+    }
+
+    /// <summary>次の配置が済んだ後に、末尾(一番下)までスクロールする。配置をその場でやり直さないので、中身を足すたびに呼んでよい。配置が済む前に何回呼んでも、スクロールは1回である。</summary>
+    public void ScrollToEndAfterLayout()
+    {
+        ThrowIfDestroyed();
+        if (配置の後に末尾へ送る購読 is not null) return;
+        配置の後に末尾へ送る購読 = this.WireRemovableEvent(本物, 配置が済んだ出来事, 配置が済んだら末尾へ送る);
     }
 
     /// <summary>先頭(一番上)までスクロールする。隠していた中身を表示した直後に呼んでよい。</summary>
@@ -89,6 +103,14 @@ public sealed class ScrollViewer : Node, IControlNode, IContentOwner
     void IContentOwner.RemoveChildElement(Node child) => 中身置き場.Release(child);
 
     private void 位置が変わったら末尾にいるかを見直す() => 末尾にいるか = 本物.ScrollableHeight - 本物.VerticalOffset <= 末尾とみなす残り;
+
+    // WinUI は、木の配置を済ませるたびに LayoutUpdated を出す。そのときには直前に足した中身の高さがスクロールできる量に入っている。1回送ったら購読を解く
+    private void 配置が済んだら末尾へ送る()
+    {
+        配置の後に末尾へ送る購読?.Dispose();
+        配置の後に末尾へ送る購読 = null;
+        _ = 本物.ChangeView(null, 本物.ScrollableHeight, null, true);
+    }
 
     private void 末尾へ付いていく()
     {

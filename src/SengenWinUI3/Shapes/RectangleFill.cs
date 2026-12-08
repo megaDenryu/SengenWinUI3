@@ -56,7 +56,7 @@ internal sealed class RectangleFill(WinUI.Shapes.Rectangle 本物) : IBrushWrite
     }
 
     // 持ち主の Rectangle が、破棄のときに CallOnDispose で呼ぶ(この型を IDisposable にすると、持ち主が CA1001 で IDisposable を求められるため)
-    public void 片付ける()
+    internal void 片付ける()
     {
         if (状態 is 色が動いている 動いている)
         {

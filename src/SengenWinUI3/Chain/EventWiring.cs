@@ -11,7 +11,7 @@ internal static class EventWiring
         Lifetime 寿命 = owner.Lifetime;
         WiringReservation 予約 = 寿命.ReserveWiring(eventName);
         IDisposable 購読 = 破棄の後は呼ばないように購読する(寿命, element, binding, handler);
-        _ = 予約.Commit();
+        予約.Commit();
         寿命.OwnDisposable(購読);
         return owner;
     }

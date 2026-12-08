@@ -63,7 +63,7 @@ internal sealed class VerticalScroller(ILifetimeOwner 持ち主, WinUI.Controls.
         WiringReservation 予約 = 持ち主.Lifetime.ReserveWiring(nameof(ScrollViewer.StickToEnd));
         持ち主.WireEventOfOwnElement(本物, 位置の出来事, 位置が変わったら末尾にいるかを見直す);
         持ち主.WireEventOfOwnElement(本物, 高さの出来事, 末尾へ付いていく);
-        _ = 予約.Commit();
+        予約.Commit();
     }
 
     private void 配置をやり直す() => 本物.UpdateLayout(); // 注意: 直前に足した中身や表示した中身の高さと位置を、スクロールできる量と測る位置に入れてから動かす

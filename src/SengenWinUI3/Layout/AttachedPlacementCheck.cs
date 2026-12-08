@@ -7,12 +7,6 @@ namespace SengenWinUI3;
 // 子を親へ入れたときと、親を持つ部品の位置を設定したときに、この1か所で確かめて Trace の警告にする(例外にしない)。
 internal static class AttachedPlacementCheck
 {
-    // 注意: WinUI の添付プロパティの定義を読むので、この型は画面のスレッドで子を入れるときに初めて触る。
-    private static readonly WinUI.DependencyProperty[] Gridの位置List =
-        [WinUI.Controls.Grid.RowProperty, WinUI.Controls.Grid.ColumnProperty, WinUI.Controls.Grid.RowSpanProperty, WinUI.Controls.Grid.ColumnSpanProperty];
-
-    private static readonly WinUI.DependencyProperty[] Canvasの位置List = [WinUI.Controls.Canvas.LeftProperty, WinUI.Controls.Canvas.TopProperty];
-
     // 子を親へ入れた後に呼ぶ。
     internal static void WarnIfIgnored(Node 親, Node 子)
     {
@@ -21,11 +15,11 @@ internal static class AttachedPlacementCheck
         {
             格子.WarnIfOutsideDefinitions(子の本物);
         }
-        else if (設定してあるか(子の本物, Gridの位置List))
+        else if (設定してあるか(子の本物, AttachedPlacement.GridPlacements))
         {
             System.Diagnostics.Trace.TraceWarning($"{子.GetType().Name} に GridRow などを設定したが、親の {親.GetType().Name} は Grid でないので、WinUI は無視する");
         }
-        if (親 is not Canvas && 設定してあるか(子の本物, Canvasの位置List))
+        if (親 is not Canvas && 設定してあるか(子の本物, AttachedPlacement.CanvasPlacements))
         {
             System.Diagnostics.Trace.TraceWarning($"{子.GetType().Name} に CanvasLeft・CanvasTop を設定したが、親の {親.GetType().Name} は Canvas でないので、WinUI は無視する");
         }
@@ -48,7 +42,6 @@ internal static class AttachedPlacementCheck
         return 親;
     }
 
-    private static bool 設定してあるか(WinUI.FrameworkElement 本物, WinUI.DependencyProperty[] 位置List) =>
-        位置List.Any(位置 => !ReferenceEquals(本物.ReadLocalValue(位置), WinUI.DependencyProperty.UnsetValue));
-
+    private static bool 設定してあるか(WinUI.FrameworkElement 本物, IReadOnlyList<AttachedPlacement> 位置List) =>
+        位置List.Any(位置 => 位置.IsSet(本物));
 }

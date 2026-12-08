@@ -9,18 +9,11 @@ internal sealed class SelectionChoices<TValue> where TValue : notnull
     private readonly IEqualityComparer<TValue> 値の比べ方;
     private readonly List<TValue> 値List = [];
 
-    private SelectionChoices(SelectionItems 位置の側, IEqualityComparer<TValue> 値の比べ方)
-    {
-        this.位置の側 = 位置の側;
-        this.値の比べ方 = 値の比べ方;
-    }
-
-    // 3部品が同じ形で持っていた、選択の位置の InputValue の組み立てと SelectionItems の作成を、ここへ寄せる。
     // 値の比べ方は、既定では EqualityComparer<TValue>.Default である。union のように等しさが決まっていない型は、比べ方を渡す。
-    internal static SelectionChoices<TValue> For<TControl>(TControl 本物, IList<object> items, Func<TControl, int> 選択位置を取る, Action<TControl, int> 選択位置を設定する, IEqualityComparer<TValue>? valueComparer)
+    internal SelectionChoices(IChoiceControl choiceControl, IEqualityComparer<TValue>? valueComparer)
     {
-        InputValue<int> 選択 = InputValue.Create(本物, 選択位置を取る(本物), 選択位置を取る, 選択位置を設定する);
-        return new(new SelectionItems(items, 選択), valueComparer ?? EqualityComparer<TValue>.Default);
+        位置の側 = new SelectionItems(choiceControl);
+        値の比べ方 = valueComparer ?? EqualityComparer<TValue>.Default;
     }
 
     internal void Insert(int index, TValue value, Node content)

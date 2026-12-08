@@ -8,10 +8,10 @@ internal sealed class SelectionItems
     private readonly InputValue<int> 選択; // WinUI の位置(未選択は -1)で持つ。位置の等しさを数どうしで比べるため
     private bool 項目の操作中か;
 
-    internal SelectionItems(IList<object> items, InputValue<int> selection)
+    internal SelectionItems(IChoiceControl choiceControl)
     {
-        項目List = items;
-        選択 = selection;
+        項目List = choiceControl.Items;
+        選択 = InputValue.Create(choiceControl, choiceControl.SelectedPosition, static 口 => 口.SelectedPosition, static (口, 位置) => 口.SelectedPosition = 位置);
     }
 
     internal int Count => 項目List.Count;

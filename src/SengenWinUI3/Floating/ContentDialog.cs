@@ -11,10 +11,12 @@ public sealed class ContentDialog : FloatingNode
     private readonly WinUI.Controls.ContentDialog 本物 = new();
     private readonly FloatingContent 中身置き場;
     private readonly DisplayedValue<WinUI.Controls.ContentDialog, string> 見出し;
+    private readonly ContentDialogButtons ボタン; // 既定にするボタンが隠してあるかを確かめるために持つ
 
     internal ContentDialog(string title, Node content, ContentDialogButtons buttons)
     {
         見出し = new(本物, title, static (本物, 文字) => 本物.Title = 文字);
+        ボタン = buttons;
         本物.PrimaryButtonText = buttons.Primary.ToWinUI();
         本物.SecondaryButtonText = buttons.Secondary.ToWinUI();
         本物.CloseButtonText = buttons.Close.ToWinUI();
@@ -70,6 +72,10 @@ public sealed class ContentDialog : FloatingNode
     public ContentDialog SetDefaultButton(ContentDialogDefaultButton defaultButton)
     {
         ThrowIfDestroyed();
+        if (ボタン.IsHidden(defaultButton))
+        {
+            System.Diagnostics.Trace.TraceWarning($"ContentDialog の既定のボタン({defaultButton})が隠してある。WinUI は隠したボタンを既定にせず、Enter が効かない。表示するボタンを既定にする");
+        }
         本物.DefaultButton = defaultButton.ToWinUI();
         return this;
     }

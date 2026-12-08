@@ -14,4 +14,14 @@ public sealed class ContentDialogButtons
 
     // 3つとも隠すと、利用者がボタンで閉じられない確認の画面になる。ContentDialog が作るときに確かめて警告にする。
     internal bool AllHidden => Primary.IsHidden && Secondary.IsHidden && Close.IsHidden;
+
+    // 隠したボタンを既定にしても、WinUI は黙って無視し、Enter が効かない。ContentDialog が既定を決めるときに確かめて警告にする。None は既定を決めないので、隠したボタンに当たらない。
+    internal bool IsHidden(ContentDialogDefaultButton defaultButton) => defaultButton switch
+    {
+        ContentDialogDefaultButton.None => false,
+        ContentDialogDefaultButton.Primary => Primary.IsHidden,
+        ContentDialogDefaultButton.Secondary => Secondary.IsHidden,
+        ContentDialogDefaultButton.Close => Close.IsHidden,
+        _ => throw new ArgumentOutOfRangeException(nameof(defaultButton), defaultButton, null),
+    };
 }

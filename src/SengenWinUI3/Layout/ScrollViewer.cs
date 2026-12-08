@@ -3,7 +3,7 @@ using WinUI = Microsoft.UI.Xaml;
 namespace SengenWinUI3;
 
 /// <summary>中身を1つ持ち、収まらない分をスクロールで見せる部品。既定は WinUI 3 と同じく縦にスクロールする。作る関数は <see cref="UI.ScrollViewer(Node, Style?)"/>。</summary>
-public sealed class ScrollViewer : Node, IControlNode, IContentOwner
+public sealed class ScrollViewer : Node, IControlNode
 {
     private readonly WinUI.Controls.ScrollViewer 本物 = new();
     private readonly ContentSlot 中身置き場;
@@ -75,6 +75,4 @@ public sealed class ScrollViewer : Node, IControlNode, IContentOwner
     }
 
     internal override void ApplyStyle(Style style) => ControlStyle.All.Apply(style, 本物, this);
-
-    void IContentOwner.RemoveChildElement(Node child) => 中身置き場.Release(child);
 }

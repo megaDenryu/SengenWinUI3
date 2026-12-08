@@ -3,7 +3,7 @@ using WinUI = Microsoft.UI.Xaml;
 namespace SengenWinUI3;
 
 /// <summary>1つを選ぶ一覧。項目の使い回しは持たない。選択肢は「値と部品の組」で受け、選択の設定と通知は値で扱う。位置は外へ出さない。ItemsSource は持たない。</summary>
-public sealed class ListView<TValue> : Node, IContentOwner, IControlNode where TValue : notnull
+public sealed class ListView<TValue> : Node, IControlNode where TValue : notnull
 {
     private readonly WinUI.Controls.ListView 本物 = new() { SelectionMode = WinUI.Controls.ListViewSelectionMode.Single };
     private readonly ChoiceList<TValue> 選択肢;
@@ -13,7 +13,6 @@ public sealed class ListView<TValue> : Node, IContentOwner, IControlNode where T
 
     internal override WinUI.FrameworkElement Element => 本物;
     WinUI.Controls.Control IControlNode.Control => 本物;
-    void IContentOwner.RemoveChildElement(Node child) => 選択肢.Remove(child);
 
     /// <summary>選択肢を末尾へ足す。親を持つ部品を渡すと例外を投げる。値が重なると、値で選ぶときは先の選択肢が選ばれ、Trace の警告を出す。</summary>
     public ListView<TValue> AddChoice(TValue value, Node content)

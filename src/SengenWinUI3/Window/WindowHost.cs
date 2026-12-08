@@ -4,7 +4,7 @@ namespace SengenWinUI3;
 
 // ウインドウの根の寿命を管理する。ウインドウの Closed を購読して根を破棄する道は、この型の1本だけである。
 // 根は持ち主を持つ部品として扱われるので、ほかの親へ入れると例外になる。閉じた後に置こうとした根は、置かずに破棄する。
-internal sealed class WindowHost : IContentOwner
+internal sealed class WindowHost : IChildOwner
 {
     private readonly WinUI.Window ウインドウ;
     private readonly ContentSlot 根置き場;
@@ -65,11 +65,7 @@ internal sealed class WindowHost : IContentOwner
         }
     }
 
-    void IChildOwner.AdoptChild(Node child, Action 本物へ入れる) => child.BecomeChildOf(this, 本物へ入れる);
-
-    void IChildOwner.ReleaseChild(Node child) => 根置き場.Release(child);
-
-    void IContentOwner.RemoveChildElement(Node child) => 根置き場.Release(child);
+    void IChildOwner.AdoptChild(Node child, IChildPlacement placement, Action 本物へ入れる) => child.BecomeChildOf(this, placement, 本物へ入れる);
 
     private void 閉じたら後片付けをする(object sender, WinUI.WindowEventArgs 出来事)
     {

@@ -3,7 +3,7 @@ using WinUI = Microsoft.UI.Xaml;
 namespace SengenWinUI3;
 
 /// <summary>生の WinUI の木に部品を置く移行用の入れ物。外側のコードは Element を配置し、根の変更と破棄はこの型の操作で行う。</summary>
-public sealed class NodeHost : IContentOwner
+public sealed class NodeHost : IChildOwner
 {
     private readonly WinUI.Controls.ContentPresenter 本物 = new();
     private readonly ContentSlot 根置き場;
@@ -35,15 +35,11 @@ public sealed class NodeHost : IContentOwner
         根置き場.DestroyContent();
     }
 
-    void IChildOwner.AdoptChild(Node child, Action 本物へ入れる)
+    void IChildOwner.AdoptChild(Node child, IChildPlacement placement, Action 本物へ入れる)
     {
         破棄済みなら例外を投げる();
-        child.BecomeChildOf(this, 本物へ入れる);
+        child.BecomeChildOf(this, placement, 本物へ入れる);
     }
-
-    void IChildOwner.ReleaseChild(Node child) => 根置き場.Release(child);
-
-    void IContentOwner.RemoveChildElement(Node child) => 根置き場.Release(child);
 
     private void 破棄済みなら例外を投げる()
     {

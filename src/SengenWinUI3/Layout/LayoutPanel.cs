@@ -10,20 +10,19 @@ public sealed class LayoutPanel : Node, IHasChildren, IBackgroundTransitionNode
         new(FrameworkElementStyle.Layout, PanelStyle.Background);
 
     private readonly 配置を任せるPanel 本物;
+    private readonly PanelChildren 子の置き場;
 
-    internal LayoutPanel(NonVirtualizingLayout layout) => 本物 = new 配置を任せるPanel(layout);
+    internal LayoutPanel(NonVirtualizingLayout layout)
+    {
+        本物 = new 配置を任せるPanel(layout);
+        子の置き場 = new(本物.Children);
+    }
 
     internal override WinUI.FrameworkElement Element => 本物;
 
     WinUI.BrushTransition? IBackgroundTransitionNode.BackgroundTransition { set => 本物.BackgroundTransition = value; }
 
-    int IHasChildren.ChildCount => 本物.Children.Count;
-
-    void IHasChildren.InsertChildElement(int index, Node child) => 本物.Children.Insert(index, child.Element);
-
-    void IHasChildren.RemoveChildElement(Node child) => _ = 本物.Children.Remove(child.Element);
-
-    void IHasChildren.ClearChildElements() => 本物.Children.Clear();
+    PanelChildren IHasChildren.ChildElements => 子の置き場;
 
     internal override void ApplyStyle(Style style) => 当て方.Apply(style, 本物, this);
 

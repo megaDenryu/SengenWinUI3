@@ -3,7 +3,7 @@ namespace SengenWinUI3;
 // 選ぶ3部品(ComboBox・ListView・RadioButtons)の、選択肢の値と位置の対応を持つ。選択肢は「値と部品の組」で入れ、選択の設定と通知は値で扱うので、
 // 選択肢を足す・並べ替える・間に差し込んでも、保存した値と画面の選択は入れ替わらない。位置は、この型の中だけで使う。
 // 値の一覧は本物の項目と同じ順に並べ、項目の操作はこの型を通した組でしか行わない。
-internal sealed class SelectionChoices<TValue> where TValue : notnull
+internal sealed class SelectionChoices<TValue> : IChildPlacement where TValue : notnull
 {
     private readonly SelectionItems 位置の側;
     private readonly IEqualityComparer<TValue> 値の比べ方;
@@ -23,8 +23,8 @@ internal sealed class SelectionChoices<TValue> where TValue : notnull
         値List.Insert(index, value);
     }
 
-    // 子が Detach か Destroy で離れるとき、親から呼ばれる。
-    internal void Remove(Node content)
+    // 子が Detach か Destroy で離れるとき、持ち主の覚えを捨てた後に呼ばれる。
+    public void RemoveElement(Node content)
     {
         int 位置 = 位置の側.IndexOf(content);
         if (位置 < 0) return;

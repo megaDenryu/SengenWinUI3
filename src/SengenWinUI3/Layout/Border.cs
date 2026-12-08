@@ -3,7 +3,7 @@ using WinUI = Microsoft.UI.Xaml;
 namespace SengenWinUI3;
 
 /// <summary>中身を1つ持つ枠。枠線・背景・内側の余白は Style で指定する。</summary>
-public sealed class Border : Node, IContentOwner, IBackgroundTransitionNode, IBorderBrushTransitionNode
+public sealed class Border : Node, IBackgroundTransitionNode, IBorderBrushTransitionNode
 {
     private readonly WinUI.Controls.Border 本物 = new();
     private readonly ContentSlot 中身置き場;
@@ -30,8 +30,6 @@ public sealed class Border : Node, IContentOwner, IBackgroundTransitionNode, IBo
     WinUI.BrushTransition? IBackgroundTransitionNode.BackgroundTransition { set => 本物.BackgroundTransition = value; }
 
     BrushColorTransition IBorderBrushTransitionNode.BorderBrushColorTransition => 枠線の色の遷移;
-
-    void IContentOwner.RemoveChildElement(Node child) => 中身置き場.Release(child);
 
     internal override void ApplyStyle(Style style)
     {

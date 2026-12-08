@@ -3,7 +3,7 @@ using WinUI = Microsoft.UI.Xaml;
 namespace SengenWinUI3;
 
 /// <summary>中身を1つ持ち、自分の大きさに合わせて縦横比を保って拡大縮小する枠。大きさは Style の Width・Height で指定する。</summary>
-public sealed class Viewbox : Node, IContentOwner
+public sealed class Viewbox : Node
 {
     private static readonly StyleTarget<WinUI.Controls.Viewbox> 当て方 = new(FrameworkElementStyle.Layout);
 
@@ -25,8 +25,6 @@ public sealed class Viewbox : Node, IContentOwner
         中身置き場.SetContent(content);
         return this;
     }
-
-    void IContentOwner.RemoveChildElement(Node child) => 中身置き場.Release(child);
 
     internal override void ApplyStyle(Style style) => 当て方.Apply(style, 本物, this);
 }

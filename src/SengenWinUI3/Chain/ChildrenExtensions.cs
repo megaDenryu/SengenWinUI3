@@ -28,7 +28,7 @@ public static class ChildrenExtensions
     public static T AddChild<T>(this T parent, Node child) where T : Node, IHasChildren
     {
         parent.ThrowIfDestroyed();
-        return parent.InsertChild(parent.ChildCount, child);
+        return parent.InsertChild(parent.ChildElements.Count, child);
     }
 
     /// <summary>子を <paramref name="index"/> の位置へ差し込む。親を持つ部品を渡すと例外を投げる。</summary>
@@ -36,15 +36,15 @@ public static class ChildrenExtensions
     {
         parent.ThrowIfDestroyed();
         ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, parent.ChildCount);
-        parent.AdoptChild(child, () => parent.InsertChildElement(index, child));
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, parent.ChildElements.Count);
+        parent.AdoptChild(child, parent.ChildElements, () => parent.ChildElements.Insert(index, child));
         return parent;
     }
 
     /// <summary>子を全部破棄する。子の本物はまとめて外す。</summary>
     public static T DestroyChildren<T>(this T parent) where T : Node, IHasChildren
     {
-        parent.DestroyAllChildren(parent.ClearChildElements);
+        parent.DestroyAllChildren(parent.ChildElements.Clear);
         return parent;
     }
 }

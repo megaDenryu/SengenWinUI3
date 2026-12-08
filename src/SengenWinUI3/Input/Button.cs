@@ -3,7 +3,7 @@ using WinUI = Microsoft.UI.Xaml;
 namespace SengenWinUI3;
 
 /// <summary>押せるボタン。文字か、中身の部品を見せる。作る関数は <see cref="UI.Button(string, Style?)"/> と <see cref="UI.Button(Node, Style?)"/>。</summary>
-public sealed class Button : Node, IClickable, IControlNode, IContentOwner, IBackgroundTransitionNode
+public sealed class Button : Node, IClickable, IControlNode, IBackgroundTransitionNode
 {
     private static readonly EventBinding<WinUI.Controls.Button, WinUI.RoutedEventHandler, EventArgs> 押された出来事 = new(
         static (本物, 出来事を渡す) => (送信元, 出来事) => 出来事を渡す(EventArgs.Empty),
@@ -56,6 +56,4 @@ public sealed class Button : Node, IClickable, IControlNode, IContentOwner, IBac
     void IClickable.DetachFlyout() => 本物.Flyout = null;
 
     internal override void ApplyStyle(Style style) => ControlStyle.All.Apply(style, 本物, this);
-
-    void IContentOwner.RemoveChildElement(Node child) => 中身置き場.Release(child);
 }

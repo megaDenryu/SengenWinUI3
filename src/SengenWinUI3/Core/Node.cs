@@ -56,27 +56,24 @@ public abstract class Node : IChildOwner, ILifetimeOwner
     // 種類ごとの後片付け。子孫を破棄する前に呼ばれる。
     internal virtual void OnDestroying() { }
 
-    // 子が自分から離れられるか。外せない子を持つ部品は、状態を変える前に例外を投げるよう上書きする。
-    internal virtual void ThrowIfChildCannotLeave(Node child) { }
-
-    // 自分の本物を持ち主の本物へ入れてから、持ち主を覚える。入れるのに失敗したら覚えない。
-    internal void BecomeChildOf(IChildOwner owner, Action 本物へ入れる)
+    // 自分の本物を持ち主の本物へ入れてから、持ち主と置き場を覚える。入れるのに失敗したら覚えない。
+    internal void BecomeChildOf(IChildOwner owner, IChildPlacement placement, Action 本物へ入れる)
     {
         ThrowIfDestroyed();
         親子関係.ThrowIfOwned(this);
         本物へ入れる();
-        親子関係.SetOwner(owner);
+        親子関係.SetOwner(owner, placement);
     }
 
-    // 本物のどこへ入れた子も、これで登録する。入れた後に、子の Grid と Canvas の位置が親に効くかを確かめる。
-    internal void AdoptChild(Node child, Action 本物へ入れる)
+    // 本物のどこへ入れた子も、これで登録する。子を入れた置き場を渡す。入れた後に、子の Grid と Canvas の位置が親に効くかを確かめる。
+    internal void AdoptChild(Node child, IChildPlacement placement, Action 本物へ入れる)
     {
-        登録する(child, 本物へ入れる);
+        登録する(child, placement, 本物へ入れる);
         AttachedPlacementCheck.WarnIfIgnored(this, child);
     }
 
-    // 本物は別の仕組み(親の本物そのもの・ItemsRepeater・見せるときに入れる入れ物)が入れる子を、登録だけする。本物の親はこの部品でないので、位置は確かめない。
-    internal void AdoptChildPlacedElsewhere(Node child) => 登録する(child, static () => { });
+    // 本物は別の仕組み(親の本物そのもの・ItemsRepeater)が入れる子を、登録だけする。本物の親はこの部品でないので、位置は確かめない。
+    internal void AdoptChildPlacedElsewhere(Node child, IChildPlacement placement) => 登録する(child, placement, static () => { });
 
     // 子孫の本物は1つずつ外さない。子を全部破棄した後に、子の破棄が例外を投げても、本物の子をまとめて外す。
     internal void DestroyAllChildren(Action 本物の子をまとめて外す)
@@ -94,31 +91,14 @@ public abstract class Node : IChildOwner, ILifetimeOwner
 
     Lifetime ILifetimeOwner.Lifetime => 寿命;
 
-    void IChildOwner.AdoptChild(Node child, Action 本物へ入れる) => AdoptChild(child, 本物へ入れる);
+    void IChildOwner.AdoptChild(Node child, IChildPlacement placement, Action 本物へ入れる) => AdoptChild(child, placement, 本物へ入れる);
 
-    void IChildOwner.ThrowIfCannotRelease(Node child) => ThrowIfChildCannotLeave(child);
+    void IChildOwner.ForgetChild(Node child) => 親子関係.RemoveChild(child);
 
-    void IChildOwner.ReleaseChild(Node child)
-    {
-        親子関係.RemoveChild(child); // 注意: 本物から外すのが例外を投げても、破棄した子が子List に残って2回破棄されないよう、先に外す
-        if (this is IHasChildren 子を持つ部品)
-        {
-            子を持つ部品.RemoveChildElement(child);
-        }
-        else if (this is IContentOwner 中身を持つ部品)
-        {
-            中身を持つ部品.RemoveChildElement(child);
-        }
-        else
-        {
-            throw new InvalidOperationException($"{GetType().Name} は外せる子を持たない");
-        }
-    }
-
-    private void 登録する(Node child, Action 本物へ入れる)
+    private void 登録する(Node child, IChildPlacement placement, Action 本物へ入れる)
     {
         ThrowIfDestroyed();
-        child.BecomeChildOf(this, 本物へ入れる);
+        child.BecomeChildOf(this, placement, 本物へ入れる);
         親子関係.AddChild(child);
     }
 

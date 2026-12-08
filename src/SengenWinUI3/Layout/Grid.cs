@@ -6,9 +6,11 @@ namespace SengenWinUI3;
 public sealed class Grid : Node, IHasChildren, IBackgroundTransitionNode
 {
     private readonly WinUI.Controls.Grid 本物 = new();
+    private readonly PanelChildren 子の置き場;
 
     internal Grid(IEnumerable<GridLength> rowDefinitions, IEnumerable<GridLength> columnDefinitions)
     {
+        子の置き場 = new(本物.Children);
         foreach (GridLength 高さ in rowDefinitions)
         {
             本物.RowDefinitions.Add(new WinUI.Controls.RowDefinition { Height = 高さ.ToWinUI() });
@@ -47,9 +49,7 @@ public sealed class Grid : Node, IHasChildren, IBackgroundTransitionNode
 
     WinUI.BrushTransition? IBackgroundTransitionNode.BackgroundTransition { set => 本物.BackgroundTransition = value; }
 
-    int IHasChildren.ChildCount => 本物.Children.Count;
-
-    void IHasChildren.InsertChildElement(int index, Node child) => 本物.Children.Insert(index, child.Element);
+    PanelChildren IHasChildren.ChildElements => 子の置き場;
 
     // 範囲の外の番号は WinUI が黙って端へ丸めるので、定義の数以上の行・列の番号は Trace の警告にする(例外にしない)。定義が無い軸は、暗黙の1つとして数える。
     // 呼ぶのは AttachedPlacementCheck だけである(子を入れたときと、子の位置を設定したとき)。
@@ -62,10 +62,6 @@ public sealed class Grid : Node, IHasChildren, IBackgroundTransitionNode
         if (行 >= 行の数) System.Diagnostics.Trace.TraceWarning($"Grid の行は {行の数} 個なのに、子の GridRow が {行} になっている。WinUI は最後の行へ寄せる");
         if (列 >= 列の数) System.Diagnostics.Trace.TraceWarning($"Grid の列は {列の数} 個なのに、子の GridColumn が {列} になっている。WinUI は最後の列へ寄せる");
     }
-
-    void IHasChildren.RemoveChildElement(Node child) => _ = 本物.Children.Remove(child.Element);
-
-    void IHasChildren.ClearChildElements() => 本物.Children.Clear();
 
     internal override void ApplyStyle(Style style) => GridStyle.All.Apply(style, 本物, this);
 

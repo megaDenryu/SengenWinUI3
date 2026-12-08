@@ -6,7 +6,7 @@ namespace SengenWinUI3;
 /// 中身を1つ持つ Control。既定のテンプレートは中身を置くだけで、背景と角の丸みを描かない。フォーカスを受け、Tab キーで選べる。
 /// 作る関数は <see cref="UI.ContentControl(Node, Style?)"/>。
 /// </summary>
-public sealed class ContentControl : Node, IControlNode, IContentOwner
+public sealed class ContentControl : Node, IControlNode
 {
     private readonly WinUI.Controls.ContentControl 本物 = new();
     private readonly ContentSlot 中身置き場;
@@ -28,8 +28,6 @@ public sealed class ContentControl : Node, IControlNode, IContentOwner
         中身置き場.SetContent(content);
         return this;
     }
-
-    void IContentOwner.RemoveChildElement(Node child) => 中身置き場.Release(child);
 
     internal override void ApplyStyle(Style style) => ControlStyle.All.Apply(style, 本物, this);
 }

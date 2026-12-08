@@ -6,20 +6,15 @@ namespace SengenWinUI3;
 public sealed class StackPanel : Node, IHasChildren, IBackgroundTransitionNode
 {
     private readonly WinUI.Controls.StackPanel 本物 = new();
+    private readonly PanelChildren 子の置き場;
 
-    internal StackPanel() { }
+    internal StackPanel() => 子の置き場 = new(本物.Children);
 
     internal override WinUI.FrameworkElement Element => 本物;
 
     WinUI.BrushTransition? IBackgroundTransitionNode.BackgroundTransition { set => 本物.BackgroundTransition = value; }
 
-    int IHasChildren.ChildCount => 本物.Children.Count;
-
-    void IHasChildren.InsertChildElement(int index, Node child) => 本物.Children.Insert(index, child.Element);
-
-    void IHasChildren.ClearChildElements() => 本物.Children.Clear();
+    PanelChildren IHasChildren.ChildElements => 子の置き場;
 
     internal override void ApplyStyle(Style style) => StackPanelStyle.All.Apply(style, 本物, this);
-
-    void IHasChildren.RemoveChildElement(Node child) => _ = 本物.Children.Remove(child.Element);
 }

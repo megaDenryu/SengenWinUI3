@@ -16,11 +16,13 @@ public sealed class VirtualList<TItem, TRow> : Node where TRow : Component, IRec
 
     private readonly WinUI.Controls.ItemsRepeater 本物 = new();
     private readonly RowPool<TItem, TRow> 行の貯め;
+    private readonly FixedPlacement 行の置き場;
     private ObservableCollection<渡す項目> 項目List = [];
 
     internal VirtualList(Func<TRow> createRow)
     {
-        行の貯め = new(createRow, AdoptChildPlacedElsewhere); // 行の本物は、ItemsRepeater が自分の子へ入れる
+        行の置き場 = new($"{GetType().Name} の行は一覧が持つ。行だけを Detach か Destroy できない"); // 行は作ってから一覧の破棄まで一覧の子であり、行だけを外す方法は無い
+        行の貯め = new(createRow, 行を一覧の子として登録する); // 行の本物は、ItemsRepeater が自分の子へ入れる
         本物.Layout = new WinUI.Controls.StackLayout();
         本物.ItemTemplate = new RowElementFactory(項目を見せる行を用意する, 行を待ちへ入れる);
         本物.ItemsSource = 項目List;
@@ -73,12 +75,10 @@ public sealed class VirtualList<TItem, TRow> : Node where TRow : Component, IRec
 
     internal override void ApplyStyle(Style style) => 当て方.Apply(style, 本物, this);
 
-    // 行は作ってから一覧の破棄まで一覧の子であり、行だけを外す方法は無い。状態を変える前に例外を投げる。
-    internal override void ThrowIfChildCannotLeave(Node child) =>
-        throw new InvalidOperationException($"{GetType().Name} の行は一覧が持つ。行だけを Detach か Destroy できない");
-
     // 子孫(行)の破棄の前に、項目を見せている行を項目から離す。
     internal override void OnDestroying() => 行の貯め.ReleaseAll();
+
+    private void 行を一覧の子として登録する(Node 行) => AdoptChildPlacedElsewhere(行, 行の置き場);
 
     private WinUI.FrameworkElement 項目を見せる行を用意する(object 項目のデータ)
     {

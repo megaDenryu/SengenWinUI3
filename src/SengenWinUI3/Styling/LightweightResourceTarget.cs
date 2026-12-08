@@ -32,7 +32,7 @@ internal sealed class LightweightResourceTarget
 
     // 同じ色を、テンプレートが別々に引く複数の資源名へ書く。ブラシは1つ作って共有する。
     // 注意: 資源名が既定のテンプレートの引く実在の名前かは、ここでは確かめない。部品の Resources へ書いた値は必ず読み返せるので、読み直しでは確かめられず、テーマの辞書から名前を引く確かめ方は実機で確かめていない。名前の綴りは LightweightResourceKey.cs の表の1か所に限る。
-    internal void PutAll(IReadOnlyList<LightweightResourceSlot> 置き場List, Brush? 塗り)
+    internal void PutAll(LightweightResourceSlot[] 置き場List, Brush? 塗り)
     {
         if (塗り is not { } 指定の塗り)
         {

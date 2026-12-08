@@ -16,7 +16,7 @@ public static class NodeEventExtensions
     /// 子の部品が処理済みにした出来事も受ける。
     /// </summary>
     public static T OnKeyUp<T>(this T node, Action<KeyInput> handler, bool handledEventsToo = false) where T : Node =>
-        node.WireEvent(nameof(OnKeyUp), handledEventsToo ? NodeHandledEvents.KeyUp : NodeEvents.KeyUp, 出来事 => KeyInput.Dispatch(出来事, handler));
+        node.WireEvent(nameof(OnKeyUp), NodeRoutedEvents.KeyUp(handledEventsToo), 出来事 => KeyInput.Dispatch(出来事, handler));
 
     /// <summary>
     /// 部品かその中にフォーカスがあるとき、キーを子の部品が処理する前に処理を呼ぶ。<see cref="KeyInput.Handled"/> を true にすると、
@@ -38,28 +38,28 @@ public static class NodeEventExtensions
     /// ボタンのような子の部品が処理済みにした出来事も受ける。
     /// </summary>
     public static T OnPointerPressed<T>(this T node, Action<PointerInput> handler, bool handledEventsToo = false) where T : Node =>
-        node.WireEvent(nameof(OnPointerPressed), handledEventsToo ? NodeHandledEvents.PointerPressed : NodeEvents.PointerPressed, 出来事 => PointerInput.Dispatch(出来事, node.Element, handler));
+        node.WireEvent(nameof(OnPointerPressed), NodeRoutedEvents.PointerPressed(handledEventsToo), 出来事 => PointerInput.Dispatch(出来事, node.Element, handler));
 
     /// <summary>
     /// 部品の上でボタンが離されたか、指やペンが離れたときに処理を呼ぶ。<paramref name="handledEventsToo"/> を true にすると、
     /// 子の部品が処理済みにした出来事も受ける。
     /// </summary>
     public static T OnPointerReleased<T>(this T node, Action<PointerInput> handler, bool handledEventsToo = false) where T : Node =>
-        node.WireEvent(nameof(OnPointerReleased), handledEventsToo ? NodeHandledEvents.PointerReleased : NodeEvents.PointerReleased, 出来事 => PointerInput.Dispatch(出来事, node.Element, handler));
+        node.WireEvent(nameof(OnPointerReleased), NodeRoutedEvents.PointerReleased(handledEventsToo), 出来事 => PointerInput.Dispatch(出来事, node.Element, handler));
 
     /// <summary>
     /// 部品がポインターの捕まえを失ったときに処理を呼ぶ。<paramref name="handledEventsToo"/> を true にすると、
     /// 子の部品が処理済みにした出来事も受ける。
     /// </summary>
     public static T OnPointerCaptureLost<T>(this T node, Action<PointerInput> handler, bool handledEventsToo = false) where T : Node =>
-        node.WireEvent(nameof(OnPointerCaptureLost), handledEventsToo ? NodeHandledEvents.PointerCaptureLost : NodeEvents.PointerCaptureLost, 出来事 => PointerInput.Dispatch(出来事, node.Element, handler));
+        node.WireEvent(nameof(OnPointerCaptureLost), NodeRoutedEvents.PointerCaptureLost(handledEventsToo), 出来事 => PointerInput.Dispatch(出来事, node.Element, handler));
 
     /// <summary>
     /// システムがポインターの操作を取り消したときに処理を呼ぶ。<paramref name="handledEventsToo"/> を true にすると、
     /// 子の部品が処理済みにした出来事も受ける。
     /// </summary>
     public static T OnPointerCanceled<T>(this T node, Action<PointerInput> handler, bool handledEventsToo = false) where T : Node =>
-        node.WireEvent(nameof(OnPointerCanceled), handledEventsToo ? NodeHandledEvents.PointerCanceled : NodeEvents.PointerCanceled, 出来事 => PointerInput.Dispatch(出来事, node.Element, handler));
+        node.WireEvent(nameof(OnPointerCanceled), NodeRoutedEvents.PointerCanceled(handledEventsToo), 出来事 => PointerInput.Dispatch(出来事, node.Element, handler));
 
     /// <summary>ポインターのホイールが回ったときに処理を呼ぶ。回転の量は <see cref="PointerInput.MouseWheelDelta"/> で読む。</summary>
     public static T OnPointerWheelChanged<T>(this T node, Action<PointerInput> handler) where T : Node =>

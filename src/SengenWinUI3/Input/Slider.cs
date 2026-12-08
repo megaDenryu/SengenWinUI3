@@ -12,6 +12,7 @@ public sealed class Slider : Node, IControlNode
 
     private readonly WinUI.Controls.Slider 本物 = new();
     private readonly InputValue<double> 数値;
+    private readonly LightweightResourceTarget 状態ごとの色の書き先;
 
     internal Slider(double value, double minimum, double maximum, double stepFrequency)
     {
@@ -21,6 +22,7 @@ public sealed class Slider : Node, IControlNode
         数値 = InputValue.Create(本物, Math.Clamp(value, 本物.Minimum, 本物.Maximum),
             static (本物, 値) => (本物.Value).Equals(値),
             static (本物, 値) => 本物.Value = 値);
+        状態ごとの色の書き先 = LightweightResourceTarget.FromWarnAfterLoad(本物, LightweightResourceKind.Slider);
     }
 
     internal override WinUI.FrameworkElement Element => 本物;
@@ -73,8 +75,7 @@ public sealed class Slider : Node, IControlNode
     public Slider SetColors(SliderColors colors)
     {
         ThrowIfDestroyed();
-        if (LightweightResources.読み込まれた後なら警告する(本物, this)) return this;
-        colors.WriteTo(本物);
+        状態ごとの色の書き先.Write(colors, this);
         return this;
     }
 

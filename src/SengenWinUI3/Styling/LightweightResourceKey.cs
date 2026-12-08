@@ -40,3 +40,6 @@ internal readonly record struct LightweightResourceKey(LightweightResourceKind K
     // 列挙値の名前が、そのまま資源名の頭になる。
     internal string Name => $"{Kind}{Item}{State}";
 }
+
+// 資源名の頭(部品の種類)を除いた、項目と状態の末尾の組。書き先が部品の種類を持つので、色の値の型は頭を知らずに書ける。
+internal readonly record struct LightweightResourceSlot(string Item, string State);

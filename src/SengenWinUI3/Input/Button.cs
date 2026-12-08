@@ -13,6 +13,7 @@ public sealed class Button : Node, IClickable, IControlNode, IContentOwner, IBac
     private readonly WinUI.Controls.Button 本物 = new();
     private readonly ContentSlot 中身置き場;
     private readonly ButtonBackgroundTransition 背景の遷移;
+    private readonly LightweightResourceTarget 状態ごとの色の書き先;
 
     internal Button(string text) : this() => 本物.Content = text;
 
@@ -22,6 +23,7 @@ public sealed class Button : Node, IClickable, IControlNode, IContentOwner, IBac
     {
         中身置き場 = new ContentSlot(this, 中身の本物 => 本物.Content = 中身の本物);
         背景の遷移 = new(本物);
+        状態ごとの色の書き先 = LightweightResourceTarget.FromRefreshAfterLoad(本物, LightweightResourceKind.Button);
         this.WireEventOfOwnElement<WinUI.FrameworkElement, WinUI.RoutedEventHandler>(本物, NodeEvents.Loaded, 背景の遷移.ApplyOnLoaded);
     }
 
@@ -43,8 +45,7 @@ public sealed class Button : Node, IClickable, IControlNode, IContentOwner, IBac
     public Button SetColors(ButtonColors colors)
     {
         ThrowIfDestroyed();
-        colors.WriteTo(本物, LightweightResourceKind.Button, LightweightResourceStates.Normal);
-        LightweightResources.RefreshIfLoaded(本物);
+        状態ごとの色の書き先.Write(colors, this);
         return this;
     }
 

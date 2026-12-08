@@ -27,6 +27,7 @@ public sealed class ScrollViewer : Node, IControlNode, IContentOwner
 
     private readonly WinUI.Controls.ScrollViewer 本物 = new();
     private readonly ContentSlot 中身置き場;
+    private readonly LightweightResourceTarget 状態ごとの色の書き先;
     private bool 末尾にいるか = true;
     private IDisposable? 配置の後に末尾へ送る購読; // 次の配置が済むのを待っている間だけ持つ
 
@@ -34,6 +35,7 @@ public sealed class ScrollViewer : Node, IControlNode, IContentOwner
     {
         中身置き場 = new ContentSlot(this, 中身の本物 => 本物.Content = 中身の本物);
         中身置き場.SetContent(content);
+        状態ごとの色の書き先 = LightweightResourceTarget.FromRefreshAfterLoad(本物, LightweightResourceKind.ScrollBar);
     }
 
     internal override WinUI.FrameworkElement Element => 本物;
@@ -52,8 +54,7 @@ public sealed class ScrollViewer : Node, IControlNode, IContentOwner
     public ScrollViewer SetColors(ScrollBarColors colors)
     {
         ThrowIfDestroyed();
-        colors.WriteTo(本物);
-        LightweightResources.RefreshIfLoaded(本物);
+        状態ごとの色の書き先.Write(colors, this);
         return this;
     }
 

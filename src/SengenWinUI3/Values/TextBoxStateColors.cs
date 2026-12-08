@@ -1,5 +1,3 @@
-using WinUI = Microsoft.UI.Xaml;
-
 namespace SengenWinUI3;
 
 /// <summary>TextBox の1つの状態(ふだん・重ねた・フォーカス・押せない)の背景・文字・薄い文字・枠線の塗り。null の項目は既定の色のままにする。</summary>
@@ -14,11 +12,11 @@ public readonly record struct TextBoxStateColors
     /// <summary>枠線の塗り。</summary>
     public Brush? BorderBrush { get; init; }
 
-    internal void WriteTo(WinUI.FrameworkElement 本物, string 状態の末尾)
+    internal void WriteTo(LightweightResourceTarget 書き先, string 状態の末尾)
     {
-        LightweightResources.Write(本物, new(LightweightResourceKind.TextControl, LightweightResourceItems.Background, 状態の末尾), Background);
-        LightweightResources.Write(本物, new(LightweightResourceKind.TextControl, LightweightResourceItems.Foreground, 状態の末尾), Foreground);
-        LightweightResources.Write(本物, new(LightweightResourceKind.TextControl, LightweightResourceItems.PlaceholderForeground, 状態の末尾), PlaceholderForeground);
-        LightweightResources.Write(本物, new(LightweightResourceKind.TextControl, LightweightResourceItems.BorderBrush, 状態の末尾), BorderBrush);
+        書き先.Put(LightweightResourceItems.Background, 状態の末尾, Background);
+        書き先.Put(LightweightResourceItems.Foreground, 状態の末尾, Foreground);
+        書き先.Put(LightweightResourceItems.PlaceholderForeground, 状態の末尾, PlaceholderForeground);
+        書き先.Put(LightweightResourceItems.BorderBrush, 状態の末尾, BorderBrush);
     }
 }

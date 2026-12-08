@@ -13,6 +13,7 @@ public sealed class ToggleButton : Node, IControlNode, IBackgroundTransitionNode
     private readonly WinUI.Controls.Primitives.ToggleButton 本物 = new();
     private readonly InputValue<bool> 押し込まれているか;
     private readonly ButtonBackgroundTransition 背景の遷移;
+    private readonly LightweightResourceTarget 状態ごとの色の書き先;
 
     internal ToggleButton(bool isChecked, string content)
     {
@@ -22,6 +23,7 @@ public sealed class ToggleButton : Node, IControlNode, IBackgroundTransitionNode
             static (本物, 値) => (本物.IsChecked == true).Equals(値),
             static (本物, 値) => 本物.IsChecked = 値);
         背景の遷移 = new(本物);
+        状態ごとの色の書き先 = LightweightResourceTarget.FromRefreshAfterLoad(本物, LightweightResourceKind.ToggleButton);
         this.WireEventOfOwnElement<WinUI.FrameworkElement, WinUI.RoutedEventHandler>(本物, NodeEvents.Loaded, 背景の遷移.ApplyOnLoaded);
     }
 
@@ -42,8 +44,7 @@ public sealed class ToggleButton : Node, IControlNode, IBackgroundTransitionNode
     public ToggleButton SetColors(ToggleButtonColors colors)
     {
         ThrowIfDestroyed();
-        colors.WriteTo(本物);
-        LightweightResources.RefreshIfLoaded(本物);
+        状態ごとの色の書き先.Write(colors, this);
         return this;
     }
 

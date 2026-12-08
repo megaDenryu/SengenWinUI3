@@ -22,6 +22,7 @@ public sealed class TextBox : Node, IControlNode
 
     private readonly WinUI.Controls.TextBox 本物 = new();
     private readonly InputValue<string> 文字;
+    private readonly LightweightResourceTarget 状態ごとの色の書き先;
     private bool 変換の途中か;
 
     internal TextBox(string text, string placeholderText, bool acceptsReturn, TextWrapping textWrapping)
@@ -32,6 +33,7 @@ public sealed class TextBox : Node, IControlNode
         文字 = InputValue.Create(本物, text,
             static (本物, 値) => string.Equals(本物.Text, 値, StringComparison.Ordinal),
             static (本物, 値) => 本物.Text = 値);
+        状態ごとの色の書き先 = LightweightResourceTarget.FromWarnAfterLoad(本物, LightweightResourceKind.TextControl);
         this.WireEventOfOwnElement(本物, 変換の始まりの出来事, () => 変換の途中か = true);
         this.WireEventOfOwnElement(本物, 変換の終わりの出来事, () => 変換の途中か = false);
         // 注意: 変換の途中でフォーカスを失うか木から外れたとき、変換の終わりの出来事が来る保証が無い。変換はフォーカスを持つ入力欄でしか続かないので、この2つでも false に戻す
@@ -94,8 +96,7 @@ public sealed class TextBox : Node, IControlNode
     public TextBox SetColors(TextBoxColors colors)
     {
         ThrowIfDestroyed();
-        if (LightweightResources.読み込まれた後なら警告する(本物, this)) return this;
-        colors.WriteTo(本物);
+        状態ごとの色の書き先.Write(colors, this);
         return this;
     }
 

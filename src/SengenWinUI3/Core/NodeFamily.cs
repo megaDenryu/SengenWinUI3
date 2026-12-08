@@ -29,13 +29,12 @@ internal sealed class NodeFamily
     // 注意: 持ち主の覚えを先に捨ててから本物を外す。本物から外すのが例外を投げても、破棄した子が持ち主の子List に残って2回破棄されないためである。
     internal void LeaveOwner(Node 自分)
     {
-        ThrowIfCannotLeave(自分);
-        所属? 離れる所属 = 今の所属;
-        今の所属 = null;
-        if (離れる所属 is null)
+        ThrowIfCannotLeave(自分); // 注意: FixedPlacement.RemoveElement は、この行が先に例外を投げることに頼って、本体を持たない
+        if (今の所属 is not { } 離れる所属)
         {
             return;
         }
+        今の所属 = null;
         離れる所属.Owner.ForgetChild(自分);
         離れる所属.Placement.RemoveElement(自分);
     }
@@ -51,5 +50,5 @@ internal sealed class NodeFamily
         return 持っていた子List;
     }
 
-    private sealed record 所属(IChildOwner Owner, IChildPlacement Placement);
+    private readonly record struct 所属(IChildOwner Owner, IChildPlacement Placement);
 }

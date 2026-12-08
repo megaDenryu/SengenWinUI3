@@ -5,13 +5,18 @@ namespace SengenWinUI3;
 internal sealed class SelectionItems
 {
     private readonly IList<object> 項目List;
-    private readonly InputValue<int> 選択; // WinUI の位置(未選択は -1)で持つ。位置の等しさを数どうしで比べるため
+    private readonly InputValue<SelectionIndex> 選択; // WinUI の位置(未選択は -1)への変換は、本物の読み書きの2か所だけで行う
     private bool 項目の操作中か;
 
     internal SelectionItems(IChoiceControl choiceControl)
     {
         項目List = choiceControl.Items;
-        選択 = InputValue.Create(choiceControl, choiceControl.SelectedPosition, static 口 => 口.SelectedPosition, static (口, 位置) => 口.SelectedPosition = 位置);
+        選択 = InputValue.Create<IChoiceControl, SelectionIndex>(
+            choiceControl,
+            SelectionIndex.FromWinUI(choiceControl.SelectedPosition),
+            static 口 => SelectionIndex.FromWinUI(口.SelectedPosition),
+            static (口, 位置) => 口.SelectedPosition = 位置.ToWinUI(),
+            comparer: SelectionIndexComparer.Instance);
     }
 
     internal int Count => 項目List.Count;
@@ -21,7 +26,7 @@ internal sealed class SelectionItems
     internal void SetSelectedIndex(SelectionIndex selectedIndex)
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(selectedIndex.ToWinUI(), Count);
-        選択.Set(selectedIndex.ToWinUI());
+        選択.Set(selectedIndex);
     }
 
     internal void Insert(int index, Node child)
@@ -45,7 +50,7 @@ internal sealed class SelectionItems
     internal void NotifyUserChange(Action<SelectionIndex> handler)
     {
         if (項目の操作中か) return;
-        選択.NotifyIfUserChange(今の位置 => handler(SelectionIndex.FromWinUI(今の位置)));
+        選択.NotifyIfUserChange(handler);
     }
 
     // 項目の操作は、これで始めて using で終える。終えたときに、操作で変わった選択を最後の設定値へ取り込み、旗を前の値へ戻す。

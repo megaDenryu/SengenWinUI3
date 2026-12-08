@@ -53,9 +53,17 @@ public readonly struct KeyInput
     }
 
     // 出来事の処理を呼び、返ったら Handled を引数へ書く。処理が例外を投げても書く。
-    internal static void Dispatch(WinUI.Input.KeyRoutedEventArgs 出来事, Action<KeyInput> handler)
+    internal static void Dispatch(WinUI.Input.KeyRoutedEventArgs 出来事, Action<KeyInput> handler) => EventHandledState.Lend(new Call(出来事, handler));
+
+    private readonly struct Call(WinUI.Input.KeyRoutedEventArgs 出来事, Action<KeyInput> handler) : IHandledDispatch
     {
-        EventHandledState.Lend(出来事.Handled, 値 => 出来事.Handled = 値, 札 => handler(new KeyInput(出来事, 札)));
+        public bool Handled
+        {
+            get => 出来事.Handled;
+            set => 出来事.Handled = value;
+        }
+
+        public void Invoke(EventHandledState 札) => handler(new KeyInput(出来事, 札));
     }
 
     private static bool 押されているか(VirtualKey キー) =>

@@ -29,8 +29,11 @@ internal static class EventWiring
         node.WireEvent(eventName, binding, _ => handler());
 
     // 持ち主が自分で作った本物(MenuFlyout の項目など)の出来事。本物ごとに1回だけ作るので名前の印を付けず、解除を持ち主の破棄へ預ける。
+    internal static void WireEventOfOwnElement<TElement, THandler, TValue>(this ILifetimeOwner owner, TElement element, EventBinding<TElement, THandler, TValue> binding, Action<TValue> handler) =>
+        owner.Lifetime.OwnDisposable(破棄の後は呼ばないように購読する(owner.Lifetime, element, binding, handler));
+
     internal static void WireEventOfOwnElement<TElement, THandler>(this ILifetimeOwner owner, TElement element, EventBinding<TElement, THandler, EventArgs> binding, Action handler) =>
-        owner.Lifetime.OwnDisposable(破棄の後は呼ばないように購読する(owner.Lifetime, element, binding, _ => handler()));
+        owner.WireEventOfOwnElement(element, binding, _ => handler());
 
     // 途中で解く購読(Popup の読み込み待ちなど)。返した値を Dispose すると先に解け、Dispose しなくても持ち主の破棄で解ける。
     internal static IDisposable WireRemovableEvent<TElement, THandler>(this ILifetimeOwner owner, TElement element, EventBinding<TElement, THandler, EventArgs> binding, Action handler) =>

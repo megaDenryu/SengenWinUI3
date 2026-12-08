@@ -85,6 +85,9 @@ public abstract class Node : IChildOwner, ILifetimeOwner
         集めた例外.ThrowIfAny();
     }
 
+    // 1回だけの配線の名前を予約する。2回目なら例外を投げる。印は、渡された札の Commit か CommitUndoable が付ける。
+    internal WiringReservation ReserveWiring(string eventName) => 寿命.ReserveWiring(eventName);
+
     internal void OwnDisposable(IDisposable resource) => 寿命.OwnDisposable(resource);
 
     internal IDisposable OwnRemovable(IDisposable resource) => 寿命.OwnRemovable(resource);

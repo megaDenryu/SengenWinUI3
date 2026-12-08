@@ -58,6 +58,7 @@ internal sealed class VerticalScroller(ILifetimeOwner 持ち主, WinUI.Controls.
     }
 
     // 末尾にいる間に中身が伸びたら末尾へ付いていく。2回目は例外を投げる。2つの購読は1つの機能なので、1つの名前を予約して、両方を購読してから印を付ける。
+    // 注意: 2つ目の購読が例外を投げたら、1つ目は持ち主の破棄まで残る。どちらのハンドラも何回呼ばれても結果が同じなので、やり直して二重に購読しても害は無く、解除の札は持たない。
     internal void FollowEnd()
     {
         WiringReservation 予約 = 持ち主.Lifetime.ReserveWiring(nameof(ScrollViewer.StickToEnd));

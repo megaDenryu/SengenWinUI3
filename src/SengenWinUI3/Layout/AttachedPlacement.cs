@@ -15,10 +15,10 @@ internal abstract class AttachedPlacement
     internal static readonly TypedAttachedPlacement<Px> CanvasTop = new(WinUI.Controls.Canvas.TopProperty, static 位置 => 位置.Value);
 
     // 親が Grid のときだけ読まれる位置。
-    internal static readonly IReadOnlyList<AttachedPlacement> GridPlacements = [GridRow, GridColumn, GridRowSpan, GridColumnSpan];
+    internal static readonly IReadOnlyList<AttachedPlacement> GridPlacements = new AttachedPlacement[] { GridRow, GridColumn, GridRowSpan, GridColumnSpan };
 
     // 親が Canvas のときだけ読まれる位置。
-    internal static readonly IReadOnlyList<AttachedPlacement> CanvasPlacements = [CanvasLeft, CanvasTop];
+    internal static readonly IReadOnlyList<AttachedPlacement> CanvasPlacements = new AttachedPlacement[] { CanvasLeft, CanvasTop };
 
     private protected AttachedPlacement(WinUI.DependencyProperty property)
     {

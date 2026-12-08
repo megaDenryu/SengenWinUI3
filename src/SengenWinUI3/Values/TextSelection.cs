@@ -6,9 +6,6 @@ public readonly record struct TextSelection(int Start, int Length)
     /// <summary>範囲を持たない、カーソルだけの位置。</summary>
     public static TextSelection CaretAt(int index) => new(index, 0);
 
-    /// <summary>カーソルだけで、範囲を選んでいないか。</summary>
-    public bool IsCaret => Length == 0;
-
     /// <summary>選択の終わりの次の位置。カーソルだけなら <see cref="Start"/> と同じである。</summary>
     public int End => Start + Length;
 }

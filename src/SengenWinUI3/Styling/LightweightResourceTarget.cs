@@ -20,12 +20,24 @@ internal sealed class LightweightResourceTarget
     }
 
     // 読み込まれた後に呼ばれたら、書いてから引き直させる部品の書き先。
-    internal static LightweightResourceTarget FromRefreshAfterLoad(WinUI.FrameworkElement 本物, LightweightResourceKind 種類) => new(本物, 種類, new RefreshAfterLoad());
+    internal static LightweightResourceTarget FromRefreshAfterLoad(WinUI.FrameworkElement 本物, LightweightResourceKind 種類) => new(本物, 種類, RefreshAfterLoad.Instance);
 
     // 読み込まれた後に呼ばれたら、書かずに警告する部品の書き先。
-    internal static LightweightResourceTarget FromWarnAfterLoad(WinUI.FrameworkElement 本物, LightweightResourceKind 種類) => new(本物, 種類, new WarnAfterLoad());
+    internal static LightweightResourceTarget FromWarnAfterLoad(WinUI.FrameworkElement 本物, LightweightResourceKind 種類) => new(本物, 種類, WarnAfterLoad.Instance);
 
-    internal void Write<TColors>(TColors 色, Node 部品) where TColors : ILightweightColors => 読み込まれた後の扱い.Write(色, this, 本物, 部品);
+    internal void Write<TColors>(TColors 色, Node 部品) where TColors : ILightweightColors => 読み込まれた後の扱い.Write(色, this, 部品);
+
+    internal bool IsLoaded => 本物.IsLoaded;
+
+    // 書いた資源を、読み込み済みの本物のテンプレートに引き直させる。
+    internal void RefreshResources()
+    {
+        // テーマを替えて戻す間に画面は描かれないので、見た目は書いた色へ替わるだけである。
+        WinUI.ElementTheme 元のテーマ = 本物.RequestedTheme;
+        // 今の実際のテーマ(ActualTheme)の逆へ替える。元が Default のとき、濃い色の PC で Dark へ替えても実際のテーマが変わらず、資源が引き直されないため
+        本物.RequestedTheme = 本物.ActualTheme == WinUI.ElementTheme.Dark ? WinUI.ElementTheme.Light : WinUI.ElementTheme.Dark;
+        本物.RequestedTheme = 元のテーマ;
+    }
 
     // 塗りが null の項目は書かない。初めて書くときは既定の色のままになり、書いた後で null を渡しても、前に書いた色は残る。
     internal void Put(string 項目, string 状態の末尾, Brush? 塗り) => PutAll([new LightweightResourceSlot(項目, 状態の末尾)], 塗り);

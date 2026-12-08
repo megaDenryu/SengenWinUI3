@@ -9,9 +9,9 @@ internal static class EventWiring
     internal static T WireEvent<T, TElement, THandler, TValue>(this T owner, string eventName, TElement element, EventBinding<TElement, THandler, TValue> binding, Action<TValue> handler) where T : ILifetimeOwner
     {
         Lifetime 寿命 = owner.Lifetime;
-        寿命.ThrowIfWired(eventName);
+        WiringReservation 予約 = 寿命.ReserveWiring(eventName);
         IDisposable 購読 = 破棄の後は呼ばないように購読する(寿命, element, binding, handler);
-        寿命.MarkWired(eventName);
+        _ = 予約.Commit();
         寿命.OwnDisposable(購読);
         return owner;
     }

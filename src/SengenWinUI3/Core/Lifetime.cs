@@ -67,17 +67,13 @@ internal sealed class Lifetime(string 持ち主の型の名前)
         置き換えられる資源の札Map[資源の名前] = 後片付けList.AddRemovable(resource);
     }
 
-    // 配線が成功するまで印を付けないための分け方。先に ThrowIfWired で2回目を止め、購読が成功してから MarkWired で印を付ける。購読が例外を投げたときに印が残ると、次の登録が「既に登録した」という誤った例外になる。
-    internal void ThrowIfWired(string eventName)
+    // 1回だけの配線の名前を予約する。2回目なら例外を投げる。印は、渡した札の Commit を呼ぶまで付かない。配線の途中で例外が起きても印が残らず、次の登録が「既に登録した」という誤った例外にならない。
+    internal WiringReservation ReserveWiring(string eventName)
     {
         ThrowIfDestroyed();
         配線済みの出来事.ThrowIfMarked(eventName, 持ち主の型の名前);
+        return new WiringReservation(配線済みの出来事, eventName);
     }
-
-    internal void MarkWired(string eventName) => 配線済みの出来事.Mark(eventName);
-
-    // 1回だけの配線を外したとき(付けた Flyout だけを破棄したとき)に印を戻し、また配線できるようにする。破棄の途中からも呼ばれる。
-    internal void UnmarkWired(string eventName) => 配線済みの出来事.Unmark(eventName);
 
     // 注意: 破棄の印を付けてから後片付けを解く。後片付けの中から持ち主の Destroy が再び呼ばれても、2回目として何もしないためである。
     internal void Destroy(CollectedExceptions 集めた例外)

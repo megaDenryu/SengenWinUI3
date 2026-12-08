@@ -15,7 +15,8 @@ public static class DragDropExtensions
     public static T OnDrop<T>(this T node, Func<DragOverInput, DataPackageOperation> onDragOver, Action<DragInput> onDrop) where T : Node
     {
         node.ThrowIfDestroyed();
-        node.ThrowIfWired(nameof(OnDrop)); // 注意: 重なった出来事だけを登録したまま、ドロップの登録で例外にならないよう、先に両方を確かめる
+        ILifetimeOwner 持ち主 = node;
+        _ = 持ち主.Lifetime.ReserveWiring(nameof(OnDrop)); // 注意: 重なった出来事だけを登録したまま、ドロップの登録で例外にならないよう、先に2回目でないと確かめる。印は、ドロップの購読の WireEvent が付ける
         _ = node.WireEvent(重なった出来事の名前, NodeDragEvents.DragOver, 出来事 => 出来事.AcceptedOperation = onDragOver(new DragOverInput(出来事)).ToWinUI());
         _ = node.WireEvent(nameof(OnDrop), NodeDragEvents.Drop, 出来事 => onDrop(new DragInput(出来事)));
         node.Element.AllowDrop = true;

@@ -92,12 +92,6 @@ public abstract class Node : IChildOwner, ILifetimeOwner
 
     internal IDisposable OwnRemovable(IDisposable resource) => 寿命.OwnRemovable(resource);
 
-    internal void ThrowIfWired(string eventName) => 寿命.ThrowIfWired(eventName);
-
-    internal void MarkWired(string eventName) => 寿命.MarkWired(eventName);
-
-    internal void UnmarkWired(string eventName) => 寿命.UnmarkWired(eventName);
-
     Lifetime ILifetimeOwner.Lifetime => 寿命;
 
     void IChildOwner.AdoptChild(Node child, Action 本物へ入れる) => AdoptChild(child, 本物へ入れる);

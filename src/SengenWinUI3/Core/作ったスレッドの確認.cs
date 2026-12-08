@@ -16,7 +16,7 @@ internal sealed class 作ったスレッドの確認(string 持ち主の名前)
 
     private bool 警告したか;
 
-    // 警告は部品1つにつき1回だけ出す。1つの公開の操作が Lifetime の入口を何度か通る(出来事の登録は ThrowIfDestroyed・ThrowIfWired・OwnDisposable を通る)ので、毎回出すと1つの誤りで警告が重なるためである。
+    // 警告は部品1つにつき1回だけ出す。1つの公開の操作が Lifetime の入口を何度か通る(出来事の登録は ReserveWiring・OwnDisposable を通る)ので、毎回出すと1つの誤りで警告が重なるためである。
     internal void 今のスレッドを確かめる()
     {
         if (!警告したか && 作ったスレッドの待ち行列 is { HasThreadAccess: false })

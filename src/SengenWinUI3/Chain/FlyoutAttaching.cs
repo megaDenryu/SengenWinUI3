@@ -25,13 +25,14 @@ internal static class FlyoutAttaching
         Action<WinUI.Controls.Primitives.FlyoutBase> 本物を置く, Action 本物を外す) where TFlyout : FloatingNode, IFlyoutNode
     {
         浮かぶ部品.ThrowIfAttached();
-        node.ThrowIfWired(印の名前);
+        ILifetimeOwner 持ち主 = node;
+        WiringReservation 予約 = 持ち主.Lifetime.ReserveWiring(印の名前);
         本物を置く(浮かぶ部品.FlyoutElement);
-        node.MarkWired(印の名前);
+        IDisposable 印を戻す札 = 予約.Commit();
         浮かぶ部品.AttachTo(node, () =>
         {
             本物を外す();
-            node.UnmarkWired(印の名前);
+            印を戻す札.Dispose();
         });
     }
 }

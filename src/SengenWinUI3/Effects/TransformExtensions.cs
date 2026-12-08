@@ -11,7 +11,7 @@ public static class TransformExtensions
     {
         node.ThrowIfDestroyed();
         WinUI.FrameworkElement 本物 = node.Element;
-        Vector3 位置 = new(float.CreateChecked(offset.X.Value), float.CreateChecked(offset.Y.Value), 本物.Translation.Z);
+        Vector3 位置 = offset.ToVector3(本物.Translation.Z);
         if (本物.Translation != 位置)
         {
             本物.Translation = 位置;
@@ -53,7 +53,7 @@ public static class TransformExtensions
     {
         node.ThrowIfDestroyed();
         WinUI.FrameworkElement 本物 = node.Element;
-        Vector3 中心 = new(float.CreateChecked(center.X.Value), float.CreateChecked(center.Y.Value), 本物.CenterPoint.Z);
+        Vector3 中心 = center.ToVector3(本物.CenterPoint.Z);
         if (本物.CenterPoint != 中心)
         {
             本物.CenterPoint = 中心;

@@ -24,9 +24,10 @@ internal union PopupPlacement(OffsetFromAnchor, AboveAnchor)
 
     private static void 基準からのずれで置く(WinUI.Controls.Primitives.Popup 本物, WinUI.FrameworkElement 基準, WinUI.XamlRoot 根, Offset ずれ)
     {
-        Windows.Foundation.Point 位置 = 基準.TransformToVisual(根.Content).TransformPoint(new Windows.Foundation.Point(0, 0));
-        本物.HorizontalOffset = 位置.X + ずれ.X.Value;
-        本物.VerticalOffset = 位置.Y + ずれ.Y.Value;
+        Point 基準の左上 = Point.FromWinUI(基準.TransformToVisual(根.Content).TransformPoint(new Windows.Foundation.Point(0, 0)));
+        Point 位置 = 基準の左上 + ずれ;
+        本物.HorizontalOffset = 位置.X.Value;
+        本物.VerticalOffset = 位置.Y.Value;
     }
 
     private static void 基準の上に置く(WinUI.Controls.Primitives.Popup 本物, WinUI.FrameworkElement 基準)

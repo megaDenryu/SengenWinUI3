@@ -18,8 +18,9 @@ public readonly struct PointerInput
         this.処理済みの札 = 処理済みの札;
         Pointer = 元の出来事.Pointer;
         Microsoft.UI.Input.PointerPoint 点 = 元の出来事.GetCurrentPoint(受けた部品の本物);
-        X = new Px(点.Position.X);
-        Y = new Px(点.Position.Y);
+        Point 位置 = Point.FromWinUI(点.Position);
+        X = 位置.X;
+        Y = 位置.Y;
         IsLeftButtonPressed = 点.Properties.IsLeftButtonPressed;
         IsRightButtonPressed = 点.Properties.IsRightButtonPressed;
         IsMiddleButtonPressed = 点.Properties.IsMiddleButtonPressed;
@@ -66,8 +67,8 @@ public readonly struct PointerInput
     public Point GetPosition(Node relativeTo)
     {
         relativeTo.ThrowIfDestroyed();
-        Windows.Foundation.Point 位置 = 受けた部品の本物.TransformToVisual(relativeTo.Element).TransformPoint(new Windows.Foundation.Point(X.Value, Y.Value));
-        return new Point(new Px(位置.X), new Px(位置.Y));
+        Windows.Foundation.Point 位置 = 受けた部品の本物.TransformToVisual(relativeTo.Element).TransformPoint(new Point(X, Y).ToWinUI());
+        return Point.FromWinUI(位置);
     }
 
     // 出来事の処理を呼び、返ったら Handled を引数へ書く。処理が例外を投げても書く。

@@ -1,4 +1,3 @@
-using System.Numerics;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml.Hosting;
 using WinUI = Microsoft.UI.Xaml;
@@ -32,7 +31,7 @@ internal sealed class ShadowLayer : IDisposable
     {
         影.Color = shadow.Color.ToWinUI();
         影.BlurRadius = float.CreateChecked(shadow.BlurRadius.Value);
-        影.Offset = new Vector3(float.CreateChecked(shadow.Offset.X.Value), float.CreateChecked(shadow.Offset.Y.Value), 0f);
+        影.Offset = shadow.Offset.ToVector3(0f);
         入れ物.IsVisible = true;
     }
 

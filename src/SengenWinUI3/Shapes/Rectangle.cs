@@ -60,11 +60,7 @@ public sealed class Rectangle : Node
 
     internal override void ApplyStyle(Style style)
     {
-        RectangleStyle.All.Apply(style, 本物, this);
-        if (style.CachedFill() is { } 土台)
-        {
-            塗り.SetBase(土台);
-        }
+        RectangleStyle.All.Apply(style, 本物, 塗り, this);
     }
 
     private ShadowLayer 光を作って預ける()

@@ -9,7 +9,7 @@ namespace SengenWinUI3;
 // 本物の枠線か文字のブラシを書くのは、この型の Put だけである。単色から単色へ替わるときだけ動き、最初の1回と、グラデーションかアクリルへ替わるとき・それらから替わるときは、動かさず置く(BackgroundTransition と同じ)。
 // 時間を決めていなければ、動かさず置く。
 // 前提: UI スレッドで使う。
-internal sealed class BrushColorTransition(Action<WinUI.Media.Brush> 本物へ置く)
+internal sealed class BrushColorTransition(Action<WinUI.Media.Brush> 本物へ置く) : IBrushWriter
 {
     private TimeSpan? 時間;
     private WinUI.Media.Brush? 置いたブラシ;
@@ -19,7 +19,7 @@ internal sealed class BrushColorTransition(Action<WinUI.Media.Brush> 本物へ�
     // 再設定でき、動いている最中の動きは変えず、次に替わるときから新しい時間を使う。
     internal void SetDuration(TimeSpan duration) => 時間 = duration;
 
-    internal void Put(WinUI.Media.Brush 新しいブラシ)
+    public void Put(WinUI.Media.Brush 新しいブラシ)
     {
         if (時間 is { } 動かす時間 && 新しいブラシ is SolidColorBrush 新しい単色 && 今の表示の色() is { } 始まりの色)
         {

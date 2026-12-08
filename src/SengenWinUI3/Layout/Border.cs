@@ -35,10 +35,6 @@ public sealed class Border : Node, IContentOwner, IBackgroundTransitionNode, IBo
 
     internal override void ApplyStyle(Style style)
     {
-        BorderStyle.All.Apply(style, 本物, this);
-        if (style.CachedBorderBrush() is { } 枠線の色)
-        {
-            枠線の色の遷移.Put(枠線の色);
-        }
+        BorderStyle.All.Apply(style, 本物, 枠線の色の遷移, this);
     }
 }

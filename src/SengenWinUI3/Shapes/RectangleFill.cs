@@ -7,9 +7,11 @@ namespace SengenWinUI3;
 // 動いているかは、状態が色が動いているの場合かどうかだけで決まり、動きの本体(FillColorAnimation)は、その場合だけが持つ。
 // Style を当てた時期(動きの前か最中か)で、止めた後の塗りは変わらない。
 // 前提: UI スレッドで使う。
-internal sealed class RectangleFill(WinUI.Shapes.Rectangle 本物)
+internal sealed class RectangleFill(WinUI.Shapes.Rectangle 本物) : IBrushWriter
 {
     private 塗りの状態 状態 = new 土台だけ(null);
+
+    void IBrushWriter.Put(WinUI.Media.Brush 新しい土台) => SetBase(新しい土台);
 
     // 動いている間は土台を覚えるだけにして、本物へ書かない。
     internal void SetBase(WinUI.Media.Brush 新しい土台)

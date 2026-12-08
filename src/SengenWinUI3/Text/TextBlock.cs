@@ -30,10 +30,6 @@ public sealed class TextBlock : Node, IForegroundTransitionNode
 
     internal override void ApplyStyle(Style style)
     {
-        TextBlockStyle.All.Apply(style, 本物, this);
-        if (style.CachedForeground() is { } 文字の色)
-        {
-            文字の色の遷移.Put(文字の色);
-        }
+        TextBlockStyle.All.Apply(style, 本物, 文字の色の遷移, this);
     }
 }

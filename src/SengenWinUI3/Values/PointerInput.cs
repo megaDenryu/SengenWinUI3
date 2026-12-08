@@ -10,6 +10,7 @@ namespace SengenWinUI3;
 public readonly struct PointerInput
 {
     private readonly WinUI.UIElement 受けた部品の本物;
+    private readonly Point 位置;
     private readonly EventHandledState 処理済みの札;
 
     private PointerInput(WinUI.Input.PointerRoutedEventArgs 元の出来事, WinUI.UIElement 受けた部品の本物, EventHandledState 処理済みの札)
@@ -18,9 +19,7 @@ public readonly struct PointerInput
         this.処理済みの札 = 処理済みの札;
         Pointer = 元の出来事.Pointer;
         Microsoft.UI.Input.PointerPoint 点 = 元の出来事.GetCurrentPoint(受けた部品の本物);
-        Point 位置 = Point.FromWinUI(点.Position);
-        X = 位置.X;
-        Y = 位置.Y;
+        位置 = Point.FromWinUI(点.Position);
         IsLeftButtonPressed = 点.Properties.IsLeftButtonPressed;
         IsRightButtonPressed = 点.Properties.IsRightButtonPressed;
         IsMiddleButtonPressed = 点.Properties.IsMiddleButtonPressed;
@@ -31,10 +30,10 @@ public readonly struct PointerInput
     internal WinUI.Input.Pointer Pointer { get; }
 
     /// <summary>部品の左端からの横の位置。</summary>
-    public Px X { get; }
+    public Px X => 位置.X;
 
     /// <summary>部品の上端からの縦の位置。</summary>
-    public Px Y { get; }
+    public Px Y => 位置.Y;
 
     /// <summary>左のボタンが押されているか。</summary>
     public bool IsLeftButtonPressed { get; }
@@ -67,7 +66,7 @@ public readonly struct PointerInput
     public Point GetPosition(Node relativeTo)
     {
         relativeTo.ThrowIfDestroyed();
-        Windows.Foundation.Point 位置 = 受けた部品の本物.TransformToVisual(relativeTo.Element).TransformPoint(new Point(X, Y).ToWinUI());
+        Windows.Foundation.Point 位置 = 受けた部品の本物.TransformToVisual(relativeTo.Element).TransformPoint(位置.ToWinUI());
         return Point.FromWinUI(位置);
     }
 

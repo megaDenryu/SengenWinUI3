@@ -6,7 +6,7 @@ namespace SengenWinUI3;
 // 文字の色(Foreground)は本物へ直接書かない。書き手へ当てる項目として持ち、TextBlock の BrushColorTransition へ渡す(色の遷移と置き方を、TextBlock の1か所で決めるため)。
 internal static class TextBlockStyle
 {
-    internal static readonly StyleTarget<WinUI.Controls.TextBlock> All = new(
+    internal static readonly SelfPaintedStyleTarget<WinUI.Controls.TextBlock> All = new(
         SelfPaintedBrushItem.Foreground,
         FrameworkElementStyle.Layout,
         StyleGroups.Padding<WinUI.Controls.TextBlock>(static (本物, 値) => 本物.Padding = 値),

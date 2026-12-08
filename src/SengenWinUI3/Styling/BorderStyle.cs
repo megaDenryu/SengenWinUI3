@@ -6,7 +6,7 @@ namespace SengenWinUI3;
 // 枠線の色(BorderBrush)は本物へ直接書かない。書き手へ当てる項目として持ち、Border の BrushColorTransition へ渡す(色の遷移と置き方を、Border の1か所で決めるため)。
 internal static class BorderStyle
 {
-    internal static readonly StyleTarget<WinUI.Controls.Border> All = new(
+    internal static readonly SelfPaintedStyleTarget<WinUI.Controls.Border> All = new(
         SelfPaintedBrushItem.BorderBrush,
         FrameworkElementStyle.Layout,
         StyleGroups.Padding<WinUI.Controls.Border>(static (本物, 値) => 本物.Padding = 値),

@@ -4,7 +4,7 @@ namespace SengenWinUI3;
 
 // Rectangle の本物の Fill を書く唯一の型。塗りの土台(最後に当てた Style の Fill)と、色の動きを、1つの状態で持つ。
 // 色の動きは土台の上に重なり、動いている間は土台を見せない。止めると土台に戻る。Style の Fill を一度も当てていなければ、止めた後は動きのブラシが残る。
-// 動いているかは、状態が色が動いているの場合かどうかだけで決まり、動きの本体(FillColorAnimation)は、その場合だけが持つ。
+// 動いているかは、状態が色が動いているの場合かどうかだけで決まり、動きの本体(OwnedColorBrush)は、その場合だけが持つ。
 // Style を当てた時期(動きの前か最中か)で、止めた後の塗りは変わらない。
 // 前提: UI スレッドで使う。
 internal sealed class RectangleFill(WinUI.Shapes.Rectangle 本物) : IBrushWriter
@@ -31,12 +31,12 @@ internal sealed class RectangleFill(WinUI.Shapes.Rectangle 本物) : IBrushWrite
     // 前の動きがあれば止めて置き換える。途中経過が1つも無ければ、何も変えずに例外を投げる。
     internal void Animate(TimeSpan duration, ColorKeyFrame[] keyFrames)
     {
-        (WinUI.Media.Brush? 土台, FillColorAnimation 動き) = 状態 switch
+        (WinUI.Media.Brush? 土台, OwnedColorBrush 動き) = 状態 switch
         {
-            土台だけ 休んでいる => (休んでいる.土台, new FillColorAnimation()),
+            土台だけ 休んでいる => (休んでいる.土台, new OwnedColorBrush()),
             色が動いている 動いている => (動いている.土台, 動いている.動き),
         };
-        本物.Fill = 動き.Begin(duration, keyFrames);
+        本物.Fill = 動き.Loop(duration, keyFrames);
         状態 = new 色が動いている(土台, 動き);
     }
 
@@ -65,6 +65,6 @@ internal sealed class RectangleFill(WinUI.Shapes.Rectangle 本物) : IBrushWrite
     }
 
     private sealed record 土台だけ(WinUI.Media.Brush? 土台);
-    private sealed record 色が動いている(WinUI.Media.Brush? 土台, FillColorAnimation 動き);
+    private sealed record 色が動いている(WinUI.Media.Brush? 土台, OwnedColorBrush 動き);
     private union 塗りの状態(土台だけ, 色が動いている);
 }

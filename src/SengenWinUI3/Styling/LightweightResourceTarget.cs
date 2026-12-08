@@ -20,12 +20,12 @@ internal sealed class LightweightResourceTarget
     }
 
     // 読み込まれた後に呼ばれたら、書いてから引き直させる部品の書き先。
-    internal static LightweightResourceTarget FromRefreshAfterLoad(WinUI.FrameworkElement 本物, LightweightResourceKind 種類) => new(本物, 種類, new RefreshAfterLoad(本物));
+    internal static LightweightResourceTarget FromRefreshAfterLoad(WinUI.FrameworkElement 本物, LightweightResourceKind 種類) => new(本物, 種類, new RefreshAfterLoad());
 
     // 読み込まれた後に呼ばれたら、書かずに警告する部品の書き先。
-    internal static LightweightResourceTarget FromWarnAfterLoad(WinUI.FrameworkElement 本物, LightweightResourceKind 種類) => new(本物, 種類, new WarnAfterLoad(本物));
+    internal static LightweightResourceTarget FromWarnAfterLoad(WinUI.FrameworkElement 本物, LightweightResourceKind 種類) => new(本物, 種類, new WarnAfterLoad());
 
-    internal void Write<TColors>(TColors 色, Node 部品) where TColors : ILightweightColors => 読み込まれた後の扱い.Write(色, this, 部品);
+    internal void Write<TColors>(TColors 色, Node 部品) where TColors : ILightweightColors => 読み込まれた後の扱い.Write(色, this, 本物, 部品);
 
     // 塗りが null の項目は書かない。初めて書くときは既定の色のままになり、書いた後で null を渡しても、前に書いた色は残る。
     internal void Put(string 項目, string 状態の末尾, Brush? 塗り) => PutAll([new LightweightResourceSlot(項目, 状態の末尾)], 塗り);

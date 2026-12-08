@@ -7,7 +7,10 @@ internal readonly struct WiringReservation(EventWiringMarks 印の集まり, str
     // 印を付ける。返した値を Dispose すると印を戻し、同じ名前でまた配線できる(付けた Flyout だけを破棄したときに使う)。
     internal IDisposable Commit()
     {
-        印の集まり.Mark(配線の名前);
-        return new CallOnDispose(() => 印の集まり.Unmark(配線の名前));
+        // 構造体のラムダはプライマリ コンストラクターの引数を捕まえられないので、ローカルへ写してから渡す。
+        var 印 = 印の集まり;
+        var 名前 = 配線の名前;
+        印.Mark(名前);
+        return new CallOnDispose(() => 印.Unmark(名前));
     }
 }

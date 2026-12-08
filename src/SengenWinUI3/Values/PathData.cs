@@ -41,7 +41,7 @@ public sealed record PathData
         }
     }
 
-    private static WinUI.Media.Geometry 変えられなかった図形の代わり(string 道の文字列)
+    private static WinUI.Media.PathGeometry 変えられなかった図形の代わり(string 道の文字列)
     {
         System.Diagnostics.Trace.TraceWarning($"作るときに確かめた道の文字列を、図形に変えられなかった。何も描かない: {道の文字列}");
         return new WinUI.Media.PathGeometry();

@@ -5,7 +5,7 @@ public static class NodeEventExtensions
 {
     /// <summary>部品の大きさが変わったときに処理を呼ぶ。</summary>
     public static T OnSizeChanged<T>(this T node, Action<ViewSize> handler) where T : Node =>
-        node.WireEvent(nameof(OnSizeChanged), NodeEvents.SizeChanged, 出来事 => handler(new ViewSize(new Px(出来事.NewSize.Width), new Px(出来事.NewSize.Height))));
+        node.WireEvent(nameof(OnSizeChanged), NodeEvents.SizeChanged, 出来事 => handler(ViewSize.FromWinUI(出来事.NewSize)));
 
     /// <summary>部品かその中にフォーカスがある間にキーが押されたときに処理を呼ぶ。</summary>
     public static T OnKeyDown<T>(this T node, Action<KeyInput> handler) where T : Node =>

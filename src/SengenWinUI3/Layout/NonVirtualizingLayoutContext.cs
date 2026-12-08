@@ -24,7 +24,7 @@ public sealed class NonVirtualizingLayoutContext
             return 大きさ0;
         }
         WinUI.UIElement 子 = パネル.Children[index];
-        子.Measure(new Windows.Foundation.Size(availableSize.Width.Value, availableSize.Height.Value));
+        子.Measure(availableSize.ToWinUI());
         return 望む大きさ(子);
     }
 
@@ -41,11 +41,7 @@ public sealed class NonVirtualizingLayoutContext
 
     private static ViewSize 大きさ0 => new(new Px(0), new Px(0));
 
-    private static ViewSize 望む大きさ(WinUI.UIElement 子)
-    {
-        Windows.Foundation.Size 大きさ = 子.DesiredSize;
-        return new ViewSize(new Px(大きさ.Width), new Px(大きさ.Height));
-    }
+    private static ViewSize 望む大きさ(WinUI.UIElement 子) => ViewSize.FromWinUI(子.DesiredSize);
 
     // 閉じた後なら、警告を出して null を返す。
     private WinUI.Controls.Panel? 開いている本物(string 操作の名前)

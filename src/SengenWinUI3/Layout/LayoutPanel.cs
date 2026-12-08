@@ -36,8 +36,7 @@ public sealed class LayoutPanel : Node, IHasChildren, IBackgroundTransitionNode
             NonVirtualizingLayoutContext 子への入り口 = new(this);
             try
             {
-                ViewSize 望む大きさ = layout.Measure(子への入り口, ViewSizeへ変える(availableSize));
-                return new Windows.Foundation.Size(望む大きさ.Width.Value, 望む大きさ.Height.Value);
+                return layout.Measure(子への入り口, ViewSize.FromWinUI(availableSize)).ToWinUI();
             }
             finally
             {
@@ -50,15 +49,12 @@ public sealed class LayoutPanel : Node, IHasChildren, IBackgroundTransitionNode
             NonVirtualizingLayoutContext 子への入り口 = new(this);
             try
             {
-                ViewSize 使った大きさ = layout.Arrange(子への入り口, ViewSizeへ変える(finalSize));
-                return new Windows.Foundation.Size(使った大きさ.Width.Value, 使った大きさ.Height.Value);
+                return layout.Arrange(子への入り口, ViewSize.FromWinUI(finalSize)).ToWinUI();
             }
             finally
             {
                 子への入り口.Close();
             }
         }
-
-        private static ViewSize ViewSizeへ変える(Windows.Foundation.Size 大きさ) => new(new Px(大きさ.Width), new Px(大きさ.Height));
     }
 }

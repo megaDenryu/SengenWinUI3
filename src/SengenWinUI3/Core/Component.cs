@@ -40,7 +40,7 @@ public abstract class Component : Node
         {
             Node 構築した根 = Build();
             _ = 構築した根.Element; // 入れ子の Component の根も、親へ登録する前にここで構築する。登録した後に失敗すると、外せない子として破棄できない
-            AdoptChildPlacedElsewhere(構築した根, new FixedPlacement(GetType())); // 根の本物は、この部品の本物として親が入れる
+            AdoptChildPlacedElsewhere(構築した根, new FixedPlacement($"{GetType().Name} の根は外せない。根の本物は {GetType().Name} の本物そのものである")); // 根の本物は、この部品の本物として親が入れる
             根 = new 構築済み(構築した根);
             return 構築した根;
         }

@@ -5,21 +5,13 @@ namespace SengenWinUI3;
 /// <summary>2つの状態だけを持つチェック欄。</summary>
 public sealed class CheckBox : Node, IControlNode
 {
-    private static readonly EventBinding<WinUI.Controls.CheckBox, WinUI.RoutedEventHandler, EventArgs> 変更の出来事 = new(
-        static (本物, 出来事を渡す) => (送信元, 出来事) => 出来事を渡す(EventArgs.Empty),
-        static (本物, ハンドラ) => { 本物.Checked += ハンドラ; 本物.Unchecked += ハンドラ; },
-        static (本物, ハンドラ) => { 本物.Checked -= ハンドラ; 本物.Unchecked -= ハンドラ; });
-
     private readonly WinUI.Controls.CheckBox 本物 = new();
-    private readonly InputValue<bool> 入っているか;
+    private readonly CheckedValue 入っているか;
 
     internal CheckBox(bool isChecked, string content)
     {
         本物.Content = content;
-        本物.IsThreeState = false;
-        入っているか = InputValue.Create(本物, isChecked,
-            static 本物 => 本物.IsChecked == true,
-            static (本物, 値) => 本物.IsChecked = 値);
+        入っているか = CheckedValue.Create(本物, isChecked);
     }
 
     internal override WinUI.FrameworkElement Element => 本物;
@@ -34,8 +26,11 @@ public sealed class CheckBox : Node, IControlNode
     }
 
     /// <summary>利用者の変更を通知する。最後の設定値へ戻した変更も通知する。2回目の登録は例外になる。</summary>
-    public CheckBox OnCheckedChanged(Action<bool> handler) =>
-        this.WireEvent(nameof(OnCheckedChanged), 本物, 変更の出来事, () => 入っているか.NotifyIfUserChange(handler));
+    public CheckBox OnCheckedChanged(Action<bool> handler)
+    {
+        入っているか.WireChanged(this, nameof(OnCheckedChanged), handler);
+        return this;
+    }
 
     internal override void ApplyStyle(Style style) => ControlStyle.All.Apply(style, 本物, this);
 }

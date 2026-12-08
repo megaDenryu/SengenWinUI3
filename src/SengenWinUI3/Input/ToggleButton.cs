@@ -5,23 +5,15 @@ namespace SengenWinUI3;
 /// <summary>2つの状態だけを持つ押し込みボタン。</summary>
 public sealed class ToggleButton : Node, IControlNode, IBackgroundTransitionNode
 {
-    private static readonly EventBinding<WinUI.Controls.Primitives.ToggleButton, WinUI.RoutedEventHandler, EventArgs> 変更の出来事 = new(
-        static (本物, 出来事を渡す) => (送信元, 出来事) => 出来事を渡す(EventArgs.Empty),
-        static (本物, ハンドラ) => { 本物.Checked += ハンドラ; 本物.Unchecked += ハンドラ; },
-        static (本物, ハンドラ) => { 本物.Checked -= ハンドラ; 本物.Unchecked -= ハンドラ; });
-
     private readonly WinUI.Controls.Primitives.ToggleButton 本物 = new();
-    private readonly InputValue<bool> 押し込まれているか;
+    private readonly CheckedValue 押し込まれているか;
     private readonly ButtonBackgroundTransition 背景の遷移;
     private readonly LightweightResourceTarget 状態ごとの色の書き先;
 
     internal ToggleButton(bool isChecked, string content)
     {
         本物.Content = content;
-        本物.IsThreeState = false;
-        押し込まれているか = InputValue.Create(本物, isChecked,
-            static 本物 => 本物.IsChecked == true,
-            static (本物, 値) => 本物.IsChecked = 値);
+        押し込まれているか = CheckedValue.Create(本物, isChecked);
         背景の遷移 = ButtonBackgroundTransition.WireTo(this, 本物);
         状態ごとの色の書き先 = LightweightResourceTarget.FromRefreshAfterLoad(本物, LightweightResourceKind.ToggleButton);
     }
@@ -48,8 +40,11 @@ public sealed class ToggleButton : Node, IControlNode, IBackgroundTransitionNode
     }
 
     /// <summary>利用者の変更を通知する。最後の設定値へ戻した変更も通知する。2回目の登録は例外になる。</summary>
-    public ToggleButton OnCheckedChanged(Action<bool> handler) =>
-        this.WireEvent(nameof(OnCheckedChanged), 本物, 変更の出来事, () => 押し込まれているか.NotifyIfUserChange(handler));
+    public ToggleButton OnCheckedChanged(Action<bool> handler)
+    {
+        押し込まれているか.WireChanged(this, nameof(OnCheckedChanged), handler);
+        return this;
+    }
 
     internal override void ApplyStyle(Style style) => ControlStyle.All.Apply(style, 本物, this);
 }

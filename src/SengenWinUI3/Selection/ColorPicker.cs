@@ -17,7 +17,7 @@ public sealed class ColorPicker : Node, IControlNode
     internal ColorPicker(Color color)
     {
         色 = InputValue.Create(本物, color,
-            static (本物, 値) => Color.FromWinUI(本物.Color) == 値,
+            static 本物 => Color.FromWinUI(本物.Color),
             static (本物, 値) => 本物.Color = 値.ToWinUI());
     }
 
@@ -35,13 +35,7 @@ public sealed class ColorPicker : Node, IControlNode
 
     /// <summary>利用者が選んだ色を知らせる。最後の設定値か最後に知らせた値と等しい現在値は知らせない。2回目の登録は例外を投げる。</summary>
     public ColorPicker OnColorChanged(Action<Color> handler) =>
-        this.WireEvent(nameof(OnColorChanged), 本物, 色の出来事, () => 色を知らせる(handler));
+        this.WireEvent(nameof(OnColorChanged), 本物, 色の出来事, () => 色.NotifyIfUserChange(handler));
 
     internal override void ApplyStyle(Style style) => ControlStyle.All.Apply(style, 本物, this);
-
-    private void 色を知らせる(Action<Color> 選んだ色を受ける)
-    {
-        Color 現在値 = Color.FromWinUI(本物.Color);
-        if (色.IsUserChange(現在値)) 選んだ色を受ける(現在値);
-    }
 }

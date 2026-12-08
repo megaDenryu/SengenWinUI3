@@ -19,9 +19,10 @@ public sealed class Slider : Node, IControlNode
         本物.Minimum = minimum;
         本物.Maximum = maximum;
         本物.StepFrequency = stepFrequency;
-        数値 = InputValue.Create(本物, Math.Clamp(value, 本物.Minimum, 本物.Maximum),
-            static (本物, 値) => (本物.Value).Equals(値),
-            static (本物, 値) => 本物.Value = 値);
+        数値 = InputValue.Create(本物, value,
+            static 本物 => 本物.Value,
+            static (本物, 値) => 本物.Value = 値,
+            static (本物, 値) => Math.Clamp(値, 本物.Minimum, 本物.Maximum)); // WinUI が範囲内へ収めた値も Set の通知として除くため、設定する値を先に同じ範囲へ揃える
         状態ごとの色の書き先 = LightweightResourceTarget.FromWarnAfterLoad(本物, LightweightResourceKind.Slider);
     }
 
@@ -66,8 +67,7 @@ public sealed class Slider : Node, IControlNode
     public Slider SetValue(double value)
     {
         ThrowIfDestroyed();
-        // WinUI が範囲内へ収めた値も Set の通知として除くため、比較する値を先にそろえる。
-        数値.Set(Math.Clamp(value, 本物.Minimum, 本物.Maximum));
+        数値.Set(value);
         return this;
     }
 
@@ -81,13 +81,7 @@ public sealed class Slider : Node, IControlNode
 
     /// <summary>利用者の変更を通知する。最後の設定値へ戻した変更も通知する。2回目の登録は例外になる。</summary>
     public Slider OnValueChanged(Action<double> handler) =>
-        this.WireEvent(nameof(OnValueChanged), 本物, 変更の出来事, () => 利用者の変更を知らせる(handler));
+        this.WireEvent(nameof(OnValueChanged), 本物, 変更の出来事, () => 数値.NotifyIfUserChange(handler));
 
     internal override void ApplyStyle(Style style) => ControlStyle.All.Apply(style, 本物, this);
-
-    private void 利用者の変更を知らせる(Action<double> 呼ぶ)
-    {
-        double 今の数値 = 本物.Value;
-        if (数値.IsUserChange(今の数値)) 呼ぶ(今の数値);
-    }
 }

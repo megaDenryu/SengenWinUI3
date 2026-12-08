@@ -17,7 +17,7 @@ public sealed class PasswordBox : Node, IControlNode
     {
         本物.PlaceholderText = placeholderText;
         文字 = InputValue.Create(本物, password,
-            static (本物, 値) => string.Equals(本物.Password, 値, StringComparison.Ordinal),
+            static 本物 => 本物.Password,
             static (本物, 値) => 本物.Password = 値);
     }
 
@@ -42,13 +42,7 @@ public sealed class PasswordBox : Node, IControlNode
 
     /// <summary>利用者の変更を通知する。最後の設定値へ戻した変更も通知する。2回目の登録は例外になる。</summary>
     public PasswordBox OnPasswordChanged(Action<string> handler) =>
-        this.WireEvent(nameof(OnPasswordChanged), 本物, 変更の出来事, () => 利用者の変更を知らせる(handler));
+        this.WireEvent(nameof(OnPasswordChanged), 本物, 変更の出来事, () => 文字.NotifyIfUserChange(handler));
 
     internal override void ApplyStyle(Style style) => ControlStyle.All.Apply(style, 本物, this);
-
-    private void 利用者の変更を知らせる(Action<string> 呼ぶ)
-    {
-        string 今の文字 = 本物.Password;
-        if (文字.IsUserChange(今の文字)) 呼ぶ(今の文字);
-    }
 }

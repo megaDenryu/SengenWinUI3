@@ -5,15 +5,13 @@ namespace SengenWinUI3;
 internal sealed class SelectionItems
 {
     private readonly IList<object> 項目List;
-    private readonly Func<SelectionIndex> 今の選択位置を取る;
-    private readonly InputValue<SelectionIndex> 選択;
+    private readonly InputValue<int> 選択; // WinUI の位置(未選択は -1)で持つ。位置の等しさを数どうしで比べるため
     private bool 項目の操作中か;
 
-    internal SelectionItems(IList<object> items, Func<SelectionIndex> getSelectedIndex, Action<SelectionIndex> setSelectedIndex)
+    internal SelectionItems(IList<object> items, InputValue<int> selection)
     {
         項目List = items;
-        今の選択位置を取る = getSelectedIndex;
-        選択 = new(getSelectedIndex(), setSelectedIndex);
+        選択 = selection;
     }
 
     internal int Count => 項目List.Count;
@@ -23,7 +21,7 @@ internal sealed class SelectionItems
     internal void SetSelectedIndex(SelectionIndex selectedIndex)
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(selectedIndex.ToWinUI(), Count);
-        選択.Set(selectedIndex);
+        選択.Set(selectedIndex.ToWinUI());
     }
 
     internal void Insert(int index, Node child)
@@ -47,8 +45,7 @@ internal sealed class SelectionItems
     internal void NotifyUserChange(Action<SelectionIndex> handler)
     {
         if (項目の操作中か) return;
-        SelectionIndex 今の位置 = 今の選択位置を取る();
-        if (選択.IsUserChange(今の位置)) handler(今の位置);
+        選択.NotifyIfUserChange(今の位置 => handler(SelectionIndex.FromWinUI(今の位置)));
     }
 
     // 項目の操作は、これで始めて using で終える。終えたときに、操作で変わった選択を最後の設定値へ取り込み、旗を前の値へ戻す。
@@ -63,7 +60,7 @@ internal sealed class SelectionItems
     {
         try
         {
-            選択.Set(今の選択位置を取る());
+            選択.AdoptElementValue();
         }
         finally
         {

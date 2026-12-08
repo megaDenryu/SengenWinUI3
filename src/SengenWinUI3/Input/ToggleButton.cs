@@ -20,7 +20,7 @@ public sealed class ToggleButton : Node, IControlNode, IBackgroundTransitionNode
         本物.Content = content;
         本物.IsThreeState = false;
         押し込まれているか = InputValue.Create(本物, isChecked,
-            static (本物, 値) => (本物.IsChecked == true).Equals(値),
+            static 本物 => 本物.IsChecked == true,
             static (本物, 値) => 本物.IsChecked = 値);
         背景の遷移 = ButtonBackgroundTransition.WireTo(this, 本物);
         状態ごとの色の書き先 = LightweightResourceTarget.FromRefreshAfterLoad(本物, LightweightResourceKind.ToggleButton);
@@ -49,13 +49,7 @@ public sealed class ToggleButton : Node, IControlNode, IBackgroundTransitionNode
 
     /// <summary>利用者の変更を通知する。最後の設定値へ戻した変更も通知する。2回目の登録は例外になる。</summary>
     public ToggleButton OnCheckedChanged(Action<bool> handler) =>
-        this.WireEvent(nameof(OnCheckedChanged), 本物, 変更の出来事, () => 利用者の変更を知らせる(handler));
+        this.WireEvent(nameof(OnCheckedChanged), 本物, 変更の出来事, () => 押し込まれているか.NotifyIfUserChange(handler));
 
     internal override void ApplyStyle(Style style) => ControlStyle.All.Apply(style, 本物, this);
-
-    private void 利用者の変更を知らせる(Action<bool> 呼ぶ)
-    {
-        bool 今押し込まれているか = 本物.IsChecked == true;
-        if (押し込まれているか.IsUserChange(今押し込まれているか)) 呼ぶ(今押し込まれているか);
-    }
 }

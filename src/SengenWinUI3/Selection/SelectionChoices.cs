@@ -15,14 +15,12 @@ internal sealed class SelectionChoices<TValue> where TValue : notnull
         this.値の比べ方 = 値の比べ方;
     }
 
-    // 3部品が同じ形で持っていた、選択の位置を本物へ設定する ElementValue の組み立てと SelectionItems の作成を、ここへ寄せる。
+    // 3部品が同じ形で持っていた、選択の位置の InputValue の組み立てと SelectionItems の作成を、ここへ寄せる。
     // 値の比べ方は、既定では EqualityComparer<TValue>.Default である。union のように等しさが決まっていない型は、比べ方を渡す。
     internal static SelectionChoices<TValue> For<TControl>(TControl 本物, IList<object> items, Func<TControl, int> 選択位置を取る, Action<TControl, int> 選択位置を設定する, IEqualityComparer<TValue>? valueComparer)
     {
-        ElementValue<TControl, SelectionIndex> 選択の設定 = new(本物,
-            (部品, 今の位置) => 選択位置を取る(部品) == 今の位置.ToWinUI(),
-            (部品, 新しい位置) => 選択位置を設定する(部品, 新しい位置.ToWinUI()));
-        return new(new SelectionItems(items, () => SelectionIndex.FromWinUI(選択位置を取る(本物)), 選択の設定.Set), valueComparer ?? EqualityComparer<TValue>.Default);
+        InputValue<int> 選択 = InputValue.Create(本物, 選択位置を取る(本物), 選択位置を取る, 選択位置を設定する);
+        return new(new SelectionItems(items, 選択), valueComparer ?? EqualityComparer<TValue>.Default);
     }
 
     internal void Insert(int index, TValue value, Node content)

@@ -7,7 +7,7 @@ internal sealed class TypedAttachedPlacement<TValue> : AttachedPlacement
 {
     private readonly Func<TValue, object> WinUIの値へ写す;
 
-    internal TypedAttachedPlacement(WinUI.DependencyProperty property, Func<TValue, object> toWinUI) : base(property)
+    internal TypedAttachedPlacement(PlacementParentKind parentKind, WinUI.DependencyProperty property, Func<TValue, object> toWinUI) : base(parentKind, property)
     {
         WinUIの値へ写す = toWinUI;
     }

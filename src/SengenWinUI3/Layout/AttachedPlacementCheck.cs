@@ -15,11 +15,11 @@ internal static class AttachedPlacementCheck
         {
             格子.WarnIfOutsideDefinitions(子の本物);
         }
-        else if (設定してあるか(子の本物, AttachedPlacement.GridPlacements))
+        else if (設定してあるか(子の本物, AttachedPlacement.ReadBy(PlacementParentKind.Grid)))
         {
             System.Diagnostics.Trace.TraceWarning($"{子.GetType().Name} に GridRow などを設定したが、親の {親.GetType().Name} は Grid でないので、WinUI は無視する");
         }
-        if (親 is not Canvas && 設定してあるか(子の本物, AttachedPlacement.CanvasPlacements))
+        if (親 is not Canvas && 設定してあるか(子の本物, AttachedPlacement.ReadBy(PlacementParentKind.Canvas)))
         {
             System.Diagnostics.Trace.TraceWarning($"{子.GetType().Name} に CanvasLeft・CanvasTop を設定したが、親の {親.GetType().Name} は Canvas でないので、WinUI は無視する");
         }

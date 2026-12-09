@@ -3,7 +3,7 @@ using WinUI = Microsoft.UI.Xaml;
 namespace SengenWinUI3;
 
 /// <summary>子を行と列に配置する部品。子の位置は GridRow・GridColumn などのチェーンで設定する。子を入れるときと、子の位置を設定したときに、GridRow・GridColumn の番号が定義の数以上なら Trace の警告を出す。</summary>
-public sealed class Grid : Node, IHasChildren, IBackgroundTransitionNode
+public sealed class Grid : Node, IHasChildren, IBackgroundTransitionNode, IPlacementParent
 {
     private readonly WinUI.Controls.Grid 本物 = new();
     private readonly PanelChildren 子の置き場;
@@ -51,9 +51,11 @@ public sealed class Grid : Node, IHasChildren, IBackgroundTransitionNode
 
     PanelChildren IHasChildren.ChildElements => 子の置き場;
 
+    PlacementParentKind IPlacementParent.ReadsPlacement => PlacementParentKind.Grid;
+
     // 範囲の外の番号は WinUI が黙って端へ丸めるので、定義の数以上の行・列の番号は Trace の警告にする(例外にしない)。定義が無い軸は、暗黙の1つとして数える。
     // 呼ぶのは AttachedPlacementCheck だけである(子を入れたときと、子の位置を設定したとき)。
-    internal void WarnIfOutsideDefinitions(WinUI.FrameworkElement 子の本物)
+    void IPlacementParent.WarnIfOutside(WinUI.FrameworkElement 子の本物)
     {
         int 行の数 = Math.Max(1, 本物.RowDefinitions.Count);
         int 列の数 = Math.Max(1, 本物.ColumnDefinitions.Count);

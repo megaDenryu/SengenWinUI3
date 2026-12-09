@@ -97,7 +97,7 @@ public sealed class TextBox : Node, IControlNode
     public TextBox SetColors(TextBoxColors colors)
     {
         ThrowIfDestroyed();
-        状態ごとの色の書き先.Write(colors, this);
+        状態ごとの色の書き先.Write(colors);
         return this;
     }
 

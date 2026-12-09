@@ -11,8 +11,7 @@ public sealed class Border : Node, IBackgroundTransitionNode, IBorderBrushTransi
 
     internal Border(Node content)
     {
-        枠線の色の遷移 = new(枠線の色 => 本物.BorderBrush = 枠線の色);
-        OwnDisposable(new CallOnDispose(枠線の色の遷移.Stop));
+        枠線の色の遷移 = new(this, 枠線の色 => 本物.BorderBrush = 枠線の色);
         中身置き場 = new ContentSlot(this, 中身の本物 => 本物.Child = 中身の本物);
         中身置き場.SetContent(content);
     }

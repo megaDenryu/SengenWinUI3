@@ -44,7 +44,7 @@ public sealed class Button : Node, IClickable, IControlNode, IBackgroundTransiti
     public Button SetColors(ButtonColors colors)
     {
         ThrowIfDestroyed();
-        状態ごとの色の書き先.Write(colors, this);
+        状態ごとの色の書き先.Write(colors);
         return this;
     }
 

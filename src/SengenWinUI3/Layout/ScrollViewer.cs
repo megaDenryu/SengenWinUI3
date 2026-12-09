@@ -34,7 +34,7 @@ public sealed class ScrollViewer : Node, IControlNode
     public ScrollViewer SetColors(ScrollBarColors colors)
     {
         ThrowIfDestroyed();
-        状態ごとの色の書き先.Write(colors, this);
+        状態ごとの色の書き先.Write(colors);
         return this;
     }
 

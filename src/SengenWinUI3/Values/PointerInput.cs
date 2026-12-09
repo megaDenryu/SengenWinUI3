@@ -35,6 +35,9 @@ public readonly struct PointerInput
     /// <summary>部品の上端からの縦の位置。</summary>
     public Px Y => 位置.Y;
 
+    /// <summary>部品の左上からの位置。<see cref="X"/> と <see cref="Y"/> を1つにまとめた値である。</summary>
+    public Point Position => 位置;
+
     /// <summary>左のボタンが押されているか。</summary>
     public bool IsLeftButtonPressed { get; }
 

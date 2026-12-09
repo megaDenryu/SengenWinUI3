@@ -35,7 +35,7 @@ public sealed class ToggleButton : Node, IControlNode, IBackgroundTransitionNode
     public ToggleButton SetColors(ToggleButtonColors colors)
     {
         ThrowIfDestroyed();
-        状態ごとの色の書き先.Write(colors, this);
+        状態ごとの色の書き先.Write(colors);
         return this;
     }
 

@@ -12,9 +12,8 @@ public sealed class Rectangle : Node
 
     internal Rectangle()
     {
-        塗り = new(本物);
-        光 = new(光を作って預ける);
-        OwnDisposable(new CallOnDispose(塗り.片付ける));
+        塗り = new(this, 本物);
+        光 = new(() => new ShadowLayer(this, 本物));
     }
 
     internal override WinUI.FrameworkElement Element => 本物;
@@ -61,12 +60,5 @@ public sealed class Rectangle : Node
     internal override void ApplyStyle(Style style)
     {
         RectangleStyle.All.Apply(style, 本物, 塗り, this);
-    }
-
-    private ShadowLayer 光を作って預ける()
-    {
-        ShadowLayer 層 = new(本物);
-        OwnDisposable(層);
-        return 層;
     }
 }

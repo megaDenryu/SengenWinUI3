@@ -3,30 +3,33 @@ using WinUI = Microsoft.UI.Xaml;
 namespace SengenWinUI3;
 
 // 1つの部品の、状態ごとの色(WinUI の lightweight styling の資源)の書き先。
-// 持つものは、書く先の部品・資源名の頭(部品の種類)・読み込まれた後の扱いである。この3つは部品の寿命のあいだ変わらず、部品の種類で決まる。
+// 持つものは、書く先の本物・警告の文に使う部品の名前・資源名の頭(部品の種類)・読み込まれた後の扱いである。この4つは部品の寿命のあいだ変わらず、部品の種類で決まる。
 // 部品は、状態ごとの色を設定する操作から Write を呼ぶだけにする。色の値の型は、どの項目のどの状態へどの塗りを書くかだけを Put で書く。
 // テンプレートは資源を読み込みのときに1回引くので、読み込まれた後に書いただけでは効かない。読み込まれた後の扱いは、部品の種類ごとに、書いてから引き直させるか、書かずに警告するかが決まる。
 // 前提: UI スレッドで使う。
 internal sealed class LightweightResourceTarget
 {
-    private readonly Node 部品;
+    private static readonly 読み込まれた後の扱い 書いてから引き直させる場合 = new 書いてから引き直させる();
+    private static readonly 読み込まれた後の扱い 書かずに警告する場合 = new 書かずに警告する();
+
+    private readonly WinUI.FrameworkElement 本物;
+    private readonly string 部品の名前;
     private readonly LightweightResourceKind 種類;
     private readonly 読み込まれた後の扱い 扱い;
 
-    private LightweightResourceTarget(Node 部品, LightweightResourceKind 種類, 読み込まれた後の扱い 扱い)
+    private LightweightResourceTarget(WinUI.FrameworkElement 本物, string 部品の名前, LightweightResourceKind 種類, 読み込まれた後の扱い 扱い)
     {
-        this.部品 = 部品;
+        this.本物 = 本物;
+        this.部品の名前 = 部品の名前;
         this.種類 = 種類;
         this.扱い = 扱い;
     }
 
     // 読み込まれた後に呼ばれたら、書いてから引き直させる部品の書き先。
-    internal static LightweightResourceTarget FromRefreshAfterLoad(Node 部品, LightweightResourceKind 種類) => new(部品, 種類, new 書いてから引き直させる());
+    internal static LightweightResourceTarget FromRefreshAfterLoad(WinUI.FrameworkElement 本物, string 部品の名前, LightweightResourceKind 種類) => new(本物, 部品の名前, 種類, 書いてから引き直させる場合);
 
     // 読み込まれた後に呼ばれたら、書かずに警告する部品の書き先。
-    internal static LightweightResourceTarget FromWarnAfterLoad(Node 部品, LightweightResourceKind 種類) => new(部品, 種類, new 書かずに警告する());
-
-    private WinUI.FrameworkElement 本物 => 部品.Element;
+    internal static LightweightResourceTarget FromWarnAfterLoad(WinUI.FrameworkElement 本物, string 部品の名前, LightweightResourceKind 種類) => new(本物, 部品の名前, 種類, 書かずに警告する場合);
 
     internal void Write<TColors>(TColors 色) where TColors : ILightweightColors
     {
@@ -35,21 +38,18 @@ internal sealed class LightweightResourceTarget
             色.WriteTo(this);
             return;
         }
-        if (読み込み済みでも書くか())
+        switch (扱い)
         {
-            色.WriteTo(this);
-            引き直させる();
-            return;
+            case 書いてから引き直させる:
+                色.WriteTo(this);
+                引き直させる();
+                break;
+            // 注意: TextBox・Slider で引き直しが効かない理由は分かっていない。同じテーマの替えで引き直せる見込みはあるが、実機で確かめるまでは書かない。
+            case 書かずに警告する:
+                System.Diagnostics.Trace.TraceWarning($"{部品の名前} は読み込まれた後に状態ごとの色を設定された。読み込まれた後の色の替えは確かめていないので、書かずに無視する。木へ入れる前に設定する");
+                break;
         }
-        System.Diagnostics.Trace.TraceWarning($"{部品.GetType().Name} は読み込まれた後に状態ごとの色を設定された。読み込まれた後の色の替えは確かめていないので、書かずに無視する。木へ入れる前に設定する");
     }
-
-    // 注意: TextBox・Slider で引き直しが効かない理由は分かっていない。同じテーマの替えで引き直せる見込みはあるが、実機で確かめるまでは書かない。
-    private bool 読み込み済みでも書くか() => 扱い switch
-    {
-        書いてから引き直させる => true,
-        書かずに警告する => false,
-    };
 
     // 書いた資源を、読み込み済みの本物のテンプレートに引き直させる。
     private void 引き直させる()

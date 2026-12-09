@@ -34,7 +34,7 @@ public sealed class TextBox : Node, IControlNode
             static 本物 => 本物.Text,
             static (本物, 値) => 本物.Text = 値,
             変更の出来事);
-        状態ごとの色の書き先 = LightweightResourceTarget.FromWarnAfterLoad(this, LightweightResourceKind.TextControl);
+        状態ごとの色の書き先 = LightweightResourceTarget.FromWarnAfterLoad(本物, nameof(TextBox), LightweightResourceKind.TextControl);
         this.WireEventOfOwnElement(本物, 変換の始まりの出来事, () => 変換の途中か = true);
         this.WireEventOfOwnElement(本物, 変換の終わりの出来事, () => 変換の途中か = false);
         // 注意: 変換の途中でフォーカスを失うか木から外れたとき、変換の終わりの出来事が来る保証が無い。変換はフォーカスを持つ入力欄でしか続かないので、この2つでも false に戻す

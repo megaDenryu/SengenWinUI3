@@ -11,7 +11,7 @@ public sealed class Slider : Node, IControlNode
         static (本物, ハンドラ) => 本物.ValueChanged -= ハンドラ);
 
     private readonly WinUI.Controls.Slider 本物 = new();
-    private readonly InputValue<double> 数値;
+    private readonly WiredInputValue<double> 数値;
     private readonly LightweightResourceTarget 状態ごとの色の書き先;
 
     internal Slider(double value, double minimum, double maximum, double stepFrequency)
@@ -19,7 +19,7 @@ public sealed class Slider : Node, IControlNode
         本物.Minimum = minimum;
         本物.Maximum = maximum;
         本物.StepFrequency = stepFrequency;
-        数値 = InputValue.Create(本物, value,
+        数値 = WiredInputValue.Create(本物, value,
             static 本物 => 本物.Value,
             static (本物, 値) => 本物.Value = 値,
             変更の出来事,

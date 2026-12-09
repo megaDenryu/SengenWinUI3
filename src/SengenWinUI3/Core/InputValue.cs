@@ -10,17 +10,15 @@ internal sealed class InputValue<TValue>
     private readonly Action<TValue> 本物へ設定する;
     private readonly Func<TValue, TValue> 本物が受け入れる値へ揃える;
     private readonly IEqualityComparer<TValue> 比べ方;
-    private readonly Action<ILifetimeOwner, string, Action> 変わった知らせを配線する;
     private TValue 最後に設定した値;
 
-    internal InputValue(TValue initialValue, Func<TValue> read, Action<TValue> write, Func<TValue, TValue> coerce, IEqualityComparer<TValue> comparer, Action<ILifetimeOwner, string, Action> wireChanged)
+    internal InputValue(TValue initialValue, Func<TValue> read, Action<TValue> write, Func<TValue, TValue> coerce, IEqualityComparer<TValue> comparer)
     {
         最後に設定した値 = initialValue;
         本物から読む = read;
         本物へ設定する = write;
         本物が受け入れる値へ揃える = coerce;
         比べ方 = comparer;
-        変わった知らせを配線する = wireChanged;
     }
 
     // 本物が範囲などへ収める値は、先に揃えてから知っている値にする。本物と等しい値は、本物へ書かない。
@@ -55,10 +53,6 @@ internal sealed class InputValue<TValue>
         notify(現在値);
     }
 
-    // 作るときに渡された、変わった知らせの出来事を配線する。来たら、本物から今の値を読み直し、利用者の変更のときだけ知らせる先を呼ぶ。同じ名前の2回目の登録は例外になる。
-    internal void WireUserChange(ILifetimeOwner 持ち主, string 出来事の名前, Action<TValue> 知らせる先) =>
-        変わった知らせを配線する(持ち主, 出来事の名前, () => NotifyIfUserChange(知らせる先));
-
     // 本物の側で変わった値(選ぶ部品の項目の操作が変える選択)を、通知せずに知っている値として取り込む。
     internal void AdoptElementValue() => 最後に設定した値 = 本物から読む();
 }
@@ -67,7 +61,6 @@ internal sealed class InputValue<TValue>
 internal static class InputValue
 {
     // 初期値を InputValue と本物へ1回だけ渡させる。初期値の設定が例外なら、そのまま投げる。
-    // changed は、本物の値が変わったと知らせる出来事であり、WireUserChange が配線する。渡さない作成口で作った値は、WireUserChange を呼べない(選ぶ部品の項目の操作は、自分で NotifyIfUserChange を呼ぶ)。
     // coerce は、本物が範囲などへ収める値を、設定する前に同じ規則で揃える(Slider と NumberBox)。渡さなければ揃えない。comparer を渡さなければ、既定の比べ方を使う。
     internal static InputValue<TValue> Create<TTarget, TValue>(
         TTarget 設定する先,
@@ -75,39 +68,15 @@ internal static class InputValue
         Func<TTarget, TValue> 本物から読む,
         Action<TTarget, TValue> 本物へ設定する,
         Func<TTarget, TValue, TValue>? coerce = null,
-        IEqualityComparer<TValue>? comparer = null) =>
-        作る(設定する先, 初期値, 本物から読む, 本物へ設定する, 出来事が無いので配線できない, coerce, comparer);
-
-    internal static InputValue<TValue> Create<TTarget, TValue, THandler>(
-        TTarget 設定する先,
-        TValue 初期値,
-        Func<TTarget, TValue> 本物から読む,
-        Action<TTarget, TValue> 本物へ設定する,
-        EventBinding<TTarget, THandler, EventArgs> changed,
-        Func<TTarget, TValue, TValue>? coerce = null,
-        IEqualityComparer<TValue>? comparer = null) =>
-        作る(設定する先, 初期値, 本物から読む, 本物へ設定する, (持ち主, 出来事の名前, 変わったとき) => 持ち主.WireEvent(出来事の名前, 設定する先, changed, 変わったとき), coerce, comparer);
-
-    private static InputValue<TValue> 作る<TTarget, TValue>(
-        TTarget 設定する先,
-        TValue 初期値,
-        Func<TTarget, TValue> 本物から読む,
-        Action<TTarget, TValue> 本物へ設定する,
-        Action<ILifetimeOwner, string, Action> 変わった知らせを配線する,
-        Func<TTarget, TValue, TValue>? coerce,
-        IEqualityComparer<TValue>? comparer)
+        IEqualityComparer<TValue>? comparer = null)
     {
         InputValue<TValue> 入力値 = new(
             初期値,
             () => 本物から読む(設定する先),
             値 => 本物へ設定する(設定する先, 値),
             値 => coerce is null ? 値 : coerce(設定する先, 値),
-            comparer ?? EqualityComparer<TValue>.Default,
-            変わった知らせを配線する);
+            comparer ?? EqualityComparer<TValue>.Default);
         入力値.Set(初期値);
         return 入力値;
     }
-
-    private static void 出来事が無いので配線できない(ILifetimeOwner 持ち主, string 出来事の名前, Action 変わったとき) =>
-        throw new InvalidOperationException($"{持ち主.GetType().Name} の {出来事の名前} は、変わった知らせの出来事を渡さずに作った入力値へは配線できない");
 }

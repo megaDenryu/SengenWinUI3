@@ -21,7 +21,7 @@ public sealed class TextBox : Node, IControlNode
         static (本物, ハンドラ) => 本物.TextCompositionEnded -= ハンドラ);
 
     private readonly WinUI.Controls.TextBox 本物 = new();
-    private readonly InputValue<string> 文字;
+    private readonly WiredInputValue<string> 文字;
     private readonly LightweightResourceTarget 状態ごとの色の書き先;
     private bool 変換の途中か;
 
@@ -30,7 +30,7 @@ public sealed class TextBox : Node, IControlNode
         本物.PlaceholderText = placeholderText;
         本物.AcceptsReturn = acceptsReturn;
         本物.TextWrapping = textWrapping.ToWinUI();
-        文字 = InputValue.Create(本物, text,
+        文字 = WiredInputValue.Create(本物, text,
             static 本物 => 本物.Text,
             static (本物, 値) => 本物.Text = 値,
             変更の出来事);

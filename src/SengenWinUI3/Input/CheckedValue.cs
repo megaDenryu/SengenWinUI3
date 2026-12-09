@@ -12,10 +12,10 @@ internal static class CheckedValue
         static (本物, ハンドラ) => { 本物.Checked -= ハンドラ; 本物.Unchecked -= ハンドラ; });
 
     // 3つ目の状態を持たない設定を本物へ書いてから、初期値を本物へ設定する。
-    internal static InputValue<bool> Create(WinUI.Controls.Primitives.ToggleButton 本物, bool 初期値)
+    internal static WiredInputValue<bool> Create(WinUI.Controls.Primitives.ToggleButton 本物, bool 初期値)
     {
         本物.IsThreeState = false;
-        return InputValue.Create(本物, 初期値,
+        return WiredInputValue.Create(本物, 初期値,
             static 本物 => 本物.IsChecked == true,
             static (本物, 値) => 本物.IsChecked = 値,
             変更の出来事);

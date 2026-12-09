@@ -6,7 +6,7 @@ namespace SengenWinUI3;
 public sealed class ToggleButton : Node, IControlNode, IBackgroundTransitionNode
 {
     private readonly WinUI.Controls.Primitives.ToggleButton 本物 = new();
-    private readonly InputValue<bool> 押し込まれているか;
+    private readonly WiredInputValue<bool> 押し込まれているか;
     private readonly ButtonBackgroundTransition 背景の遷移;
     private readonly LightweightResourceTarget 状態ごとの色の書き先;
 

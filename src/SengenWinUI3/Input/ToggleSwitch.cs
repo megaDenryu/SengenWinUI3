@@ -11,12 +11,12 @@ public sealed class ToggleSwitch : Node, IControlNode
         static (本物, ハンドラ) => 本物.Toggled -= ハンドラ);
 
     private readonly WinUI.Controls.ToggleSwitch 本物 = new();
-    private readonly InputValue<bool> 入っているか;
+    private readonly WiredInputValue<bool> 入っているか;
 
     internal ToggleSwitch(bool isOn, string header)
     {
         本物.Header = header;
-        入っているか = InputValue.Create(本物, isOn,
+        入っているか = WiredInputValue.Create(本物, isOn,
             static 本物 => 本物.IsOn,
             static (本物, 値) => 本物.IsOn = 値,
             変更の出来事);

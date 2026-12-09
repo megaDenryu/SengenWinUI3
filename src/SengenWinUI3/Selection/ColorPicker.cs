@@ -12,11 +12,11 @@ public sealed class ColorPicker : Node, IControlNode
         static (本物, ハンドラ) => 本物.ColorChanged -= ハンドラ);
 
     private readonly WinUI.Controls.ColorPicker 本物 = new();
-    private readonly InputValue<Color> 色;
+    private readonly WiredInputValue<Color> 色;
 
     internal ColorPicker(Color color)
     {
-        色 = InputValue.Create(本物, color,
+        色 = WiredInputValue.Create(本物, color,
             static 本物 => Color.FromWinUI(本物.Color),
             static (本物, 値) => 本物.Color = 値.ToWinUI(),
             色の出来事);

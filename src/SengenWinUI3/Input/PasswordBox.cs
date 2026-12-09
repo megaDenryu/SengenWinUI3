@@ -11,12 +11,12 @@ public sealed class PasswordBox : Node, IControlNode
         static (本物, ハンドラ) => 本物.PasswordChanged -= ハンドラ);
 
     private readonly WinUI.Controls.PasswordBox 本物 = new();
-    private readonly InputValue<string> 文字;
+    private readonly WiredInputValue<string> 文字;
 
     internal PasswordBox(string password, string placeholderText)
     {
         本物.PlaceholderText = placeholderText;
-        文字 = InputValue.Create(本物, password,
+        文字 = WiredInputValue.Create(本物, password,
             static 本物 => 本物.Password,
             static (本物, 値) => 本物.Password = 値,
             変更の出来事);

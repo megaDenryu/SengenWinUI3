@@ -6,7 +6,7 @@ namespace SengenWinUI3;
 public sealed class CheckBox : Node, IControlNode
 {
     private readonly WinUI.Controls.CheckBox 本物 = new();
-    private readonly InputValue<bool> 入っているか;
+    private readonly WiredInputValue<bool> 入っているか;
 
     internal CheckBox(bool isChecked, string content)
     {

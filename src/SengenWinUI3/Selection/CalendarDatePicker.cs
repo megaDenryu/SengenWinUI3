@@ -12,11 +12,11 @@ public sealed class CalendarDatePicker : Node, IControlNode
         static (本物, ハンドラ) => 本物.DateChanged -= ハンドラ);
 
     private readonly WinUI.Controls.CalendarDatePicker 本物 = new();
-    private readonly InputValue<DateSelection> 日付;
+    private readonly WiredInputValue<DateSelection> 日付;
 
     internal CalendarDatePicker(DateSelection date)
     {
-        日付 = InputValue.Create(本物, date,
+        日付 = WiredInputValue.Create(本物, date,
             static 本物 => DateSelection.FromWinUI(本物.Date),
             static (本物, 値) => 本物.Date = 値.ToWinUI(),
             日付の出来事);

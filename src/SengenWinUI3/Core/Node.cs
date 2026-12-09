@@ -73,11 +73,13 @@ public abstract class Node : IChildOwner, ILifetimeOwner
     }
 
     // 本物は別の仕組み(親の本物そのもの・ItemsRepeater)が入れる外せない子を、登録だけする。本物の親はこの部品でないので、位置は確かめない。
-    internal void AdoptChildPlacedElsewhere(Node child, FixedPlacement placement)
+    // 持ち主は置き場が持つので、持ち主と置き場が食い違う組を渡せない。
+    internal static void AdoptChildPlacedElsewhere(Node child, FixedPlacement 置き場)
     {
-        ThrowIfDestroyed();
-        child.BecomeFixedChildOf(this, placement);
-        親子関係.AddChild(child);
+        Node 持ち主 = 置き場.Owner;
+        持ち主.ThrowIfDestroyed();
+        child.BecomeFixedChildOf(置き場);
+        持ち主.親子関係.AddChild(child);
     }
 
     // 子孫の本物は1つずつ外さない。子を全部破棄した後に、子の破棄が例外を投げても、本物の子をまとめて外す。
@@ -103,12 +105,12 @@ public abstract class Node : IChildOwner, ILifetimeOwner
 
     void IChildOwner.ForgetChild(Node child) => 親子関係.RemoveChild(child);
 
-    // 本物は入れず、持ち主と外せない置き場を覚える。
-    private void BecomeFixedChildOf(IChildOwner owner, FixedPlacement 置き場)
+    // 本物は入れず、外せない置き場(持ち主を持つ)を覚える。
+    private void BecomeFixedChildOf(FixedPlacement 置き場)
     {
         ThrowIfDestroyed();
         親子関係.ThrowIfOwned(this);
-        親子関係.SetOwner(owner, 置き場);
+        親子関係.SetOwner(置き場);
     }
 
     private void 登録する(Node child, ChildInsertion 入れ方)

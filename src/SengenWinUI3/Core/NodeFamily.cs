@@ -3,15 +3,17 @@ namespace SengenWinUI3;
 // 部品の親と子の台帳。破棄でたどる経路は、この子List だけである。作ったスレッドの確認は持たない。子List を触る操作は、どれも部品の Lifetime の確かめ(ThrowIfDestroyed か Destroy)を同じ操作の中で通る。
 internal sealed class NodeFamily
 {
+    private static readonly 持ち主が無い 親が無い = new();
+
     private List<Node>? 子List;
 
-    private 所属の状態 今の所属 = new 持ち主が無い(); // 持ち主と、持ち主の本物のどこへ入れたか(置き場)を組で覚える。外せる子と外せない子は別の場合で持つ
+    private 所属の状態 今の所属 = 親が無い; // 外せる子は持ち主と置き場の組で、外せない子は持ち主を持つ FixedPlacement 自身で覚える
 
     internal IChildOwner? Owner => 今の所属 switch
     {
         持ち主が無い => null,
         外せる所属 所属 => 所属.Owner,
-        外せない所属 所属 => 所属.Owner,
+        FixedPlacement 外せない置き場 => 外せない置き場.Owner,
     };
 
     internal bool HasOwner => Owner is not null;
@@ -27,27 +29,21 @@ internal sealed class NodeFamily
 
     internal void SetOwner(IChildOwner 持ち主, IChildPlacement 置き場) => 今の所属 = new 外せる所属(持ち主, 置き場);
 
-    internal void SetOwner(IChildOwner 持ち主, FixedPlacement 置き場) => 今の所属 = new 外せない所属(持ち主, 置き場);
+    internal void SetOwner(FixedPlacement 置き場) => 今の所属 = 置き場;
 
-    internal void ForgetOwner() => 今の所属 = new 持ち主が無い();
+    internal void ForgetOwner() => 今の所属 = 親が無い;
 
-    internal void ThrowIfCannotLeave()
-    {
-        if (今の所属 is 外せない所属 外せない子)
-        {
-            外せない子.Placement.ThrowCannotRemove();
-        }
-    }
+    // 外せない子なら、状態を変える前に例外を投げる。
+    internal void ThrowIfCannotLeave() => _ = 外せる所属を得る();
 
     // 注意: 持ち主の覚えを先に捨ててから本物を外す。本物から外すのが例外を投げても、破棄した子が持ち主の子List に残って2回破棄されないためである。
     internal void LeaveOwner(Node 自分)
     {
-        ThrowIfCannotLeave();
-        if (今の所属 is not 外せる所属 離れる所属)
+        if (外せる所属を得る() is not { } 離れる所属)
         {
-            return; // 親が無い。外せない所属は、上の行が例外を投げている
+            return;
         }
-        今の所属 = new 持ち主が無い();
+        今の所属 = 親が無い;
         離れる所属.Owner.ForgetChild(自分);
         離れる所属.Placement.RemoveElement(自分);
     }
@@ -63,8 +59,15 @@ internal sealed class NodeFamily
         return 持っていた子List;
     }
 
+    // 親が無ければ null。外せない子は、外せない理由の例外を投げる。
+    private 外せる所属? 外せる所属を得る() => 今の所属 switch
+    {
+        持ち主が無い => null,
+        外せる所属 所属 => 所属,
+        FixedPlacement 外せない置き場 => throw 外せない置き場.ToCannotRemoveException(),
+    };
+
     private sealed record 持ち主が無い;
     private sealed record 外せる所属(IChildOwner Owner, IChildPlacement Placement);
-    private sealed record 外せない所属(IChildOwner Owner, FixedPlacement Placement);
-    private union 所属の状態(持ち主が無い, 外せる所属, 外せない所属);
+    private union 所属の状態(持ち主が無い, 外せる所属, FixedPlacement);
 }

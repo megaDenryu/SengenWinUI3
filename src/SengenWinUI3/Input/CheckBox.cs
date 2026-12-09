@@ -6,7 +6,7 @@ namespace SengenWinUI3;
 public sealed class CheckBox : Node, IControlNode
 {
     private readonly WinUI.Controls.CheckBox 本物 = new();
-    private readonly CheckedValue 入っているか;
+    private readonly WiredInputValue<bool> 入っているか;
 
     internal CheckBox(bool isChecked, string content)
     {
@@ -28,7 +28,7 @@ public sealed class CheckBox : Node, IControlNode
     /// <summary>利用者の変更を通知する。最後の設定値へ戻した変更も通知する。2回目の登録は例外になる。</summary>
     public CheckBox OnCheckedChanged(Action<bool> handler)
     {
-        入っているか.WireChanged(this, nameof(OnCheckedChanged), handler);
+        入っているか.WireUserChange(this, nameof(OnCheckedChanged), handler);
         return this;
     }
 

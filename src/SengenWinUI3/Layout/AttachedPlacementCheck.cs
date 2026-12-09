@@ -7,21 +7,24 @@ namespace SengenWinUI3;
 // 子を親へ入れたときと、親を持つ部品の位置を設定したときに、この1か所で確かめて Trace の警告にする(例外にしない)。
 internal static class AttachedPlacementCheck
 {
-    // 子を親へ入れた後に呼ぶ。
+    private static readonly PlacementParentKind[] 親の種類の全部 = Enum.GetValues<PlacementParentKind>();
+
+    // 子を親へ入れた後に呼ぶ。位置を読む親なら、読む種類の位置を親に確かめさせ、読まない種類の位置が設定してあれば無視されると知らせる。
     internal static void WarnIfIgnored(Node 親, Node 子)
     {
         WinUI.FrameworkElement 子の本物 = 子.Element;
-        if (親 is Grid 格子)
+        PlacementParentKind? 読む種類 = null;
+        if (親 is IPlacementParent 位置を読む親)
         {
-            格子.WarnIfOutsideDefinitions(子の本物);
+            位置を読む親.WarnIfOutside(子の本物);
+            読む種類 = 位置を読む親.ReadsPlacement;
         }
-        else if (設定してあるか(子の本物, AttachedPlacement.ReadBy(PlacementParentKind.Grid)))
+        foreach (PlacementParentKind 種類 in 親の種類の全部)
         {
-            System.Diagnostics.Trace.TraceWarning($"{子.GetType().Name} に GridRow などを設定したが、親の {親.GetType().Name} は Grid でないので、WinUI は無視する");
-        }
-        if (親 is not Canvas && 設定してあるか(子の本物, AttachedPlacement.ReadBy(PlacementParentKind.Canvas)))
-        {
-            System.Diagnostics.Trace.TraceWarning($"{子.GetType().Name} に CanvasLeft・CanvasTop を設定したが、親の {親.GetType().Name} は Canvas でないので、WinUI は無視する");
+            if (種類 != 読む種類 && 設定してあるか(子の本物, AttachedPlacement.ReadBy(種類)))
+            {
+                System.Diagnostics.Trace.TraceWarning($"{子.GetType().Name} に {種類} の位置を設定したが、親の {親.GetType().Name} は {種類} の位置を読まないので、WinUI は無視する");
+            }
         }
     }
 

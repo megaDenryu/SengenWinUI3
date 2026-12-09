@@ -21,7 +21,7 @@ public sealed class TextBox : Node, IControlNode
         static (本物, ハンドラ) => 本物.TextCompositionEnded -= ハンドラ);
 
     private readonly WinUI.Controls.TextBox 本物 = new();
-    private readonly InputValue<string> 文字;
+    private readonly WiredInputValue<string> 文字;
     private readonly LightweightResourceTarget 状態ごとの色の書き先;
     private bool 変換の途中か;
 
@@ -30,9 +30,10 @@ public sealed class TextBox : Node, IControlNode
         本物.PlaceholderText = placeholderText;
         本物.AcceptsReturn = acceptsReturn;
         本物.TextWrapping = textWrapping.ToWinUI();
-        文字 = InputValue.Create(本物, text,
+        文字 = WiredInputValue.Create(本物, text,
             static 本物 => 本物.Text,
-            static (本物, 値) => 本物.Text = 値);
+            static (本物, 値) => 本物.Text = 値,
+            変更の出来事);
         状態ごとの色の書き先 = LightweightResourceTarget.FromWarnAfterLoad(本物, LightweightResourceKind.TextControl);
         this.WireEventOfOwnElement(本物, 変換の始まりの出来事, () => 変換の途中か = true);
         this.WireEventOfOwnElement(本物, 変換の終わりの出来事, () => 変換の途中か = false);
@@ -101,8 +102,11 @@ public sealed class TextBox : Node, IControlNode
     }
 
     /// <summary>利用者の変更を通知する。最後の設定値へ戻した変更も通知する。2回目の登録は例外になる。</summary>
-    public TextBox OnTextChanged(Action<string> handler) =>
-        this.WireEvent(nameof(OnTextChanged), 本物, 変更の出来事, () => 文字.NotifyIfUserChange(handler));
+    public TextBox OnTextChanged(Action<string> handler)
+    {
+        文字.WireUserChange(this, nameof(OnTextChanged), handler);
+        return this;
+    }
 
     internal override void ApplyStyle(Style style) => ControlStyle.All.Apply(style, 本物, this);
 }

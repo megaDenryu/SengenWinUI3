@@ -4,8 +4,6 @@ namespace SengenWinUI3;
 // 呼び手は置き場と入れる処理を別々に渡さず、別の親の置き場を取り違えて渡せない。
 internal sealed class ChildInsertion
 {
-    private static readonly Action 何もしない = static () => { };
-
     private readonly Action 本物へ入れる;
 
     // 前提: placement には、入れる処理を作った置き場自身(this)を渡す。
@@ -14,9 +12,6 @@ internal sealed class ChildInsertion
         Placement = placement;
         this.本物へ入れる = 本物へ入れる;
     }
-
-    // 本物は別の仕組み(親の本物そのもの・ItemsRepeater)が入れる子を登録するための組。入れる処理は何もしない。
-    internal static ChildInsertion FromPlacedElsewhere(IChildPlacement placement) => new(placement, 何もしない);
 
     internal IChildPlacement Placement { get; }
 

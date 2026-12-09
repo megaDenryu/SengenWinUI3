@@ -18,7 +18,8 @@ public sealed class CalendarDatePicker : Node, IControlNode
     {
         日付 = InputValue.Create(本物, date,
             static 本物 => DateSelection.FromWinUI(本物.Date),
-            static (本物, 値) => 本物.Date = 値.ToWinUI());
+            static (本物, 値) => 本物.Date = 値.ToWinUI(),
+            日付の出来事);
     }
 
     internal override WinUI.FrameworkElement Element => 本物;
@@ -34,8 +35,11 @@ public sealed class CalendarDatePicker : Node, IControlNode
     }
 
     /// <summary>利用者が選んだ日を知らせる。最後の設定値か最後に知らせた値と等しい現在値は知らせない。2回目の登録は例外を投げる。</summary>
-    public CalendarDatePicker OnDateChanged(Action<DateSelection> handler) =>
-        this.WireEvent(nameof(OnDateChanged), 本物, 日付の出来事, () => 日付.NotifyIfUserChange(handler));
+    public CalendarDatePicker OnDateChanged(Action<DateSelection> handler)
+    {
+        日付.WireUserChange(this, nameof(OnDateChanged), handler);
+        return this;
+    }
 
     internal override void ApplyStyle(Style style) => ControlStyle.All.Apply(style, 本物, this);
 }

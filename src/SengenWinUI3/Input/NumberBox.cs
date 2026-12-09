@@ -21,6 +21,7 @@ public sealed class NumberBox : Node, IControlNode
         数値 = InputValue.Create(本物, value.ToWinUI(),
             static 本物 => NumberBoxValue.FromWinUI(本物.Value).ToWinUI(),
             static (本物, 値) => 本物.Value = 値,
+            変更の出来事,
             static (本物, 値) => NumberBoxValue.FromWinUI(値).ClampedTo(本物.Minimum, 本物.Maximum).ToWinUI()); // WinUI が範囲内へ収めた値も Set の通知として除くため、設定する値を先に同じ範囲へ揃える
     }
 
@@ -36,8 +37,11 @@ public sealed class NumberBox : Node, IControlNode
     }
 
     /// <summary>利用者の変更を通知する。利用者が欄を空にしたときは <see cref="EmptyNumber"/> を渡す。最後の設定値へ戻した変更も通知する。2回目の登録は例外になる。</summary>
-    public NumberBox OnValueChanged(Action<NumberBoxValue> handler) =>
-        this.WireEvent(nameof(OnValueChanged), 本物, 変更の出来事, () => 数値.NotifyIfUserChange(今の数値 => handler(NumberBoxValue.FromWinUI(今の数値))));
+    public NumberBox OnValueChanged(Action<NumberBoxValue> handler)
+    {
+        数値.WireUserChange(this, nameof(OnValueChanged), 今の数値 => handler(NumberBoxValue.FromWinUI(今の数値)));
+        return this;
+    }
 
     internal override void ApplyStyle(Style style) => ControlStyle.All.Apply(style, 本物, this);
 }

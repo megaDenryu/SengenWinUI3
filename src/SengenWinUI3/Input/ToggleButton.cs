@@ -6,7 +6,7 @@ namespace SengenWinUI3;
 public sealed class ToggleButton : Node, IControlNode, IBackgroundTransitionNode
 {
     private readonly WinUI.Controls.Primitives.ToggleButton 本物 = new();
-    private readonly CheckedValue 押し込まれているか;
+    private readonly InputValue<bool> 押し込まれているか;
     private readonly ButtonBackgroundTransition 背景の遷移;
     private readonly LightweightResourceTarget 状態ごとの色の書き先;
 
@@ -42,7 +42,7 @@ public sealed class ToggleButton : Node, IControlNode, IBackgroundTransitionNode
     /// <summary>利用者の変更を通知する。最後の設定値へ戻した変更も通知する。2回目の登録は例外になる。</summary>
     public ToggleButton OnCheckedChanged(Action<bool> handler)
     {
-        押し込まれているか.WireChanged(this, nameof(OnCheckedChanged), handler);
+        押し込まれているか.WireUserChange(this, nameof(OnCheckedChanged), handler);
         return this;
     }
 

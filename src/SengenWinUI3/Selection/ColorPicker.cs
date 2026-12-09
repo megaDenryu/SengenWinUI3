@@ -18,7 +18,8 @@ public sealed class ColorPicker : Node, IControlNode
     {
         色 = InputValue.Create(本物, color,
             static 本物 => Color.FromWinUI(本物.Color),
-            static (本物, 値) => 本物.Color = 値.ToWinUI());
+            static (本物, 値) => 本物.Color = 値.ToWinUI(),
+            色の出来事);
     }
 
     internal override WinUI.FrameworkElement Element => 本物;
@@ -34,8 +35,11 @@ public sealed class ColorPicker : Node, IControlNode
     }
 
     /// <summary>利用者が選んだ色を知らせる。最後の設定値か最後に知らせた値と等しい現在値は知らせない。2回目の登録は例外を投げる。</summary>
-    public ColorPicker OnColorChanged(Action<Color> handler) =>
-        this.WireEvent(nameof(OnColorChanged), 本物, 色の出来事, () => 色.NotifyIfUserChange(handler));
+    public ColorPicker OnColorChanged(Action<Color> handler)
+    {
+        色.WireUserChange(this, nameof(OnColorChanged), handler);
+        return this;
+    }
 
     internal override void ApplyStyle(Style style) => ControlStyle.All.Apply(style, 本物, this);
 }

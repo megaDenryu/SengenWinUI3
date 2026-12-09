@@ -18,7 +18,8 @@ public sealed class ToggleSwitch : Node, IControlNode
         本物.Header = header;
         入っているか = InputValue.Create(本物, isOn,
             static 本物 => 本物.IsOn,
-            static (本物, 値) => 本物.IsOn = 値);
+            static (本物, 値) => 本物.IsOn = 値,
+            変更の出来事);
     }
 
     internal override WinUI.FrameworkElement Element => 本物;
@@ -33,8 +34,11 @@ public sealed class ToggleSwitch : Node, IControlNode
     }
 
     /// <summary>利用者の変更を通知する。最後の設定値へ戻した変更も通知する。2回目の登録は例外になる。</summary>
-    public ToggleSwitch OnToggled(Action<bool> handler) =>
-        this.WireEvent(nameof(OnToggled), 本物, 変更の出来事, () => 入っているか.NotifyIfUserChange(handler));
+    public ToggleSwitch OnToggled(Action<bool> handler)
+    {
+        入っているか.WireUserChange(this, nameof(OnToggled), handler);
+        return this;
+    }
 
     internal override void ApplyStyle(Style style) => ControlStyle.All.Apply(style, 本物, this);
 }

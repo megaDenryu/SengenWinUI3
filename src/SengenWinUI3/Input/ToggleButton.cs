@@ -15,7 +15,7 @@ public sealed class ToggleButton : Node, IControlNode, IBackgroundTransitionNode
         本物.Content = content;
         押し込まれているか = CheckedValue.Create(本物, isChecked);
         背景の遷移 = ButtonBackgroundTransition.WireTo(this, 本物);
-        状態ごとの色の書き先 = LightweightResourceTarget.FromRefreshAfterLoad(本物, LightweightResourceKind.ToggleButton);
+        状態ごとの色の書き先 = LightweightResourceTarget.FromRefreshAfterLoad(this, LightweightResourceKind.ToggleButton);
     }
 
     internal override WinUI.FrameworkElement Element => 本物;
@@ -35,7 +35,7 @@ public sealed class ToggleButton : Node, IControlNode, IBackgroundTransitionNode
     public ToggleButton SetColors(ToggleButtonColors colors)
     {
         ThrowIfDestroyed();
-        状態ごとの色の書き先.Write(colors, this);
+        状態ごとの色の書き先.Write(colors);
         return this;
     }
 

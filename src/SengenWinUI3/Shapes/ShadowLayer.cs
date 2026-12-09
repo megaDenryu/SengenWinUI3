@@ -6,6 +6,7 @@ namespace SengenWinUI3;
 
 // Rectangle の描かれた形(アルファ)から光の形を取る、Composition の DropShadow を載せた SpriteVisual。
 // Rectangle の大きさが変わるたびに、光の大きさと形を取り直す。作った直後は見えない。
+// 作ると持ち主の寿命へ自分を預けるので、持ち主の破棄で Dispose される。
 // 前提: UI スレッドで作る。形の元の Rectangle に塗りか輪郭が無いと、アルファが無いので光は出ない。
 internal sealed class ShadowLayer : IDisposable
 {
@@ -13,7 +14,7 @@ internal sealed class ShadowLayer : IDisposable
     private readonly DropShadow 影;
     private readonly SpriteVisual 入れ物;
 
-    internal ShadowLayer(WinUI.Shapes.Rectangle 形の元)
+    internal ShadowLayer(ILifetimeOwner 持ち主, WinUI.Shapes.Rectangle 形の元)
     {
         this.形の元 = 形の元;
         // 注意: 合成器を GetElementVisual で取らない。OpacityTransition などの暗黙の動きを持つ部品で GetElementVisual を呼ぶと、WinUI が UnauthorizedAccessException を投げる。
@@ -25,6 +26,7 @@ internal sealed class ShadowLayer : IDisposable
         ElementCompositionPreview.SetElementChildVisual(形の元, 入れ物);
         形の元.SizeChanged += 大きさが変わった;
         大きさと形を取り直す();
+        持ち主.Lifetime.OwnDisposable(this);
     }
 
     internal void Show(ColorShadow shadow)

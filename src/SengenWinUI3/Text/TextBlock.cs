@@ -12,8 +12,7 @@ public sealed class TextBlock : Node, IForegroundTransitionNode
     internal TextBlock(string text)
     {
         文字 = new(本物, text, static (本物, 見せる文字) => 本物.Text = 見せる文字);
-        文字の色の遷移 = new(文字の色 => 本物.Foreground = 文字の色);
-        OwnDisposable(new CallOnDispose(文字の色の遷移.Stop));
+        文字の色の遷移 = new(this, 文字の色 => 本物.Foreground = 文字の色);
     }
 
     internal override WinUI.FrameworkElement Element => 本物;

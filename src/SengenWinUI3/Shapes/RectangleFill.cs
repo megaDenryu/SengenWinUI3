@@ -6,10 +6,18 @@ namespace SengenWinUI3;
 // 色の動きは土台の上に重なり、動いている間は土台を見せない。止めると土台に戻る。Style の Fill を一度も当てていなければ、止めた後は動きのブラシが残る。
 // 動いているかは、状態が色が動いているの場合かどうかだけで決まり、動きの本体(OwnedColorBrush)は、その場合だけが持つ。
 // Style を当てた時期(動きの前か最中か)で、止めた後の塗りは変わらない。
+// 作るときに、動きの片付けを持ち主の寿命へ預ける。
 // 前提: UI スレッドで使う。
-internal sealed class RectangleFill(WinUI.Shapes.Rectangle 本物) : IBrushWriter
+internal sealed class RectangleFill : IBrushWriter
 {
+    private readonly WinUI.Shapes.Rectangle 本物;
     private 塗りの状態 状態 = new 土台だけ(null);
+
+    internal RectangleFill(ILifetimeOwner 持ち主, WinUI.Shapes.Rectangle 本物)
+    {
+        this.本物 = 本物;
+        持ち主.Lifetime.OwnDisposable(new CallOnDispose(片付ける));
+    }
 
     void IBrushWriter.Put(WinUI.Media.Brush 新しい土台) => SetBase(新しい土台);
 
@@ -55,8 +63,8 @@ internal sealed class RectangleFill(WinUI.Shapes.Rectangle 本物) : IBrushWrite
         }
     }
 
-    // 持ち主の Rectangle が、破棄のときに CallOnDispose で呼ぶ(この型を IDisposable にすると、持ち主が CA1001 で IDisposable を求められるため)
-    internal void 片付ける()
+    // 作るときに持ち主の寿命へ預け、破棄のときに呼ばれる(この型を IDisposable にすると、持ち主が CA1001 で IDisposable を求められるため)
+    private void 片付ける()
     {
         if (状態 is 色が動いている 動いている)
         {

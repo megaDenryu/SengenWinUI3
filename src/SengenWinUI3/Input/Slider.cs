@@ -24,7 +24,7 @@ public sealed class Slider : Node, IControlNode
             static (本物, 値) => 本物.Value = 値,
             変更の出来事,
             static (本物, 値) => Math.Clamp(値, 本物.Minimum, 本物.Maximum)); // WinUI が範囲内へ収めた値も Set の通知として除くため、設定する値を先に同じ範囲へ揃える
-        状態ごとの色の書き先 = LightweightResourceTarget.FromWarnAfterLoad(本物, nameof(Slider), LightweightResourceKind.Slider);
+        状態ごとの色の書き先 = LightweightResourceTarget.FromWarnAfterLoad(本物, LightweightResourceKind.Slider);
     }
 
     internal override WinUI.FrameworkElement Element => 本物;

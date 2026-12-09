@@ -14,7 +14,7 @@ public sealed class ScrollViewer : Node, IControlNode
     {
         中身置き場 = new ContentSlot(this, 中身の本物 => 本物.Content = 中身の本物);
         中身置き場.SetContent(content);
-        状態ごとの色の書き先 = LightweightResourceTarget.FromRefreshAfterLoad(本物, nameof(ScrollViewer), LightweightResourceKind.ScrollBar);
+        状態ごとの色の書き先 = LightweightResourceTarget.FromRefreshAfterLoad(本物, LightweightResourceKind.ScrollBar);
         縦の位置 = new VerticalScroller(this, 本物);
     }
 

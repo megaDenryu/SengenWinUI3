@@ -23,7 +23,7 @@ public sealed class Button : Node, IClickable, IControlNode, IBackgroundTransiti
     {
         中身置き場 = new ContentSlot(this, 中身の本物 => 本物.Content = 中身の本物);
         背景の遷移 = ButtonBackgroundTransition.WireTo(this, 本物);
-        状態ごとの色の書き先 = LightweightResourceTarget.FromRefreshAfterLoad(本物, nameof(Button), LightweightResourceKind.Button);
+        状態ごとの色の書き先 = LightweightResourceTarget.FromRefreshAfterLoad(本物, LightweightResourceKind.Button);
     }
 
     internal override WinUI.FrameworkElement Element => 本物;
